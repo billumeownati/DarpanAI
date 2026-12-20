@@ -1,0 +1,13 @@
+.git
+.planning
+.venv
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+node_modules
+site
+data
+mlruns
+tests
+docs

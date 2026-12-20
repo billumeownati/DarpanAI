@@ -1,0 +1,58 @@
+[project]
+name = "darpanai"
+version = "0.0.0"
+description = "DarpanAI monorepo root (workspace only; not published)."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/darpan", "apps/api"]
+
+[tool.uv.sources]
+darpan = { workspace = true }
+darpan-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "darpan",
+    "darpan-api",
+    "httpx2",
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+]
+docs = [
+    "mkdocs-material>=9.5",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/darpan/src", "apps/api/src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "B",       # bugbear
+    "UP",      # pyupgrade
+    "SIM",     # simplify
+    "RUF",     # ruff-specific
+    "PT",      # pytest style
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["packages/darpan/src", "apps/api/src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
