@@ -1,0 +1,8 @@
+site_name: DarpanAI
+site_description: Structured, verifiable data from documents and screenshots.
+repo_url: https://github.com/billumeownati/DarpanAI
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - DarpanDoc schema: schema.md
