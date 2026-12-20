@@ -28,9 +28,10 @@ Python · PyTorch · Hugging Face Transformers · ONNX Runtime · FastAPI · Nex
 
 ## Status
 
-The project is in early development. The monorepo foundations are in place: the DarpanDoc schema,
-the pipeline `Stage` protocol, a CLI stub and a health-check API. The pipeline stages, benchmarks
-and a live demo will be added here as the components land.
+The project is in early development. In place so far: the DarpanDoc schema, the pipeline `Stage`
+protocol, a CLI stub, a health-check API, a DVC data pipeline with a dataset and license registry,
+and darpan-synth, a synthetic data engine for receipts and chat screenshots. The pipeline stages,
+benchmarks and a live demo will be added here as the components land.
 
 ## Getting started
 
@@ -40,6 +41,8 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run darpan --version
 uv run darpan parse path/to/file.png      # Phase 0: emits an empty DarpanDoc
+uv run playwright install chromium        # once, for darpan-synth
+uv run dvc repro data                     # fetch sample data and generate synthetic data
 docker compose up --build                 # api on :8000, plus postgres and redis
 ```
 

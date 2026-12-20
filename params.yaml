@@ -1,0 +1,20 @@
+seed: 42
+
+# Bounded samples keep local work cheap; raise `limit` (0 = all rows) for full runs on Kaggle.
+datasets:
+  funsd:
+    split: train
+    limit: 0
+  cord:
+    split: train
+    limit: 200
+  doclaynet:
+    split: validation
+    limit: 200
+
+# darpan-synth sample counts per template (seed is the global `seed` above).
+synth:
+  receipt:
+    count: 300
+  chat:
+    count: 150

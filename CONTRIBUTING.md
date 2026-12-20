@@ -9,6 +9,7 @@ Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), and Docker (optiona
 
 ```bash
 uv sync
+uv run playwright install chromium   # for the darpan-synth tests
 uv run pre-commit install
 ```
 
@@ -22,6 +23,10 @@ uv run ruff format --check .
 uv run mypy
 uv run pytest
 ```
+
+Data work uses DVC; see [docs/data.md](docs/data.md). After editing
+`ml/src/darpan_ml/datasets/registry.yaml`, run `uv run darpan-data licenses` and commit the
+updated `docs/data-licenses.md`.
 
 ## Guidelines
 
