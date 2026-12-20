@@ -9,17 +9,26 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["packages/darpan", "apps/api", "ml"]
+members = ["packages/darpan", "apps/api", "ml", "benchmarks"]
 
 [tool.uv.sources]
 darpan = { workspace = true }
 darpan-api = { workspace = true }
 darpan-ml = { workspace = true }
+darpan-bench = { workspace = true }
+# CPU-only PyTorch on Linux: the default wheel pulls ~2.5 GB of CUDA libraries.
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
-    "darpan",
+    "darpan[baseline,layout]",
     "darpan-api",
+    "darpan-bench",
     "darpan-ml",
     "dvc>=3.55",
     "httpx2",
@@ -36,7 +45,7 @@ docs = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/darpan/src", "apps/api/src", "ml/src", "tests"]
+src = ["packages/darpan/src", "apps/api/src", "ml/src", "benchmarks/src", "tests"]
 
 [tool.ruff.lint]
 select = [
@@ -54,12 +63,18 @@ select = [
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/darpan/src", "apps/api/src", "ml/src", "tests"]
+files = ["packages/darpan/src", "apps/api/src", "ml/src", "benchmarks/src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+markers = [
+    "models: downloads and runs ML models (RapidOCR, Heron); slower, needs network on first run",
+]
 
 [[tool.mypy.overrides]]
-module = ["datasets.*", "dvc.*", "matplotlib.*", "yaml"]
+module = [
+    "datasets.*", "dvc.*", "matplotlib.*", "yaml", "rapidocr.*", "pypdfium2.*",
+    "pycocotools.*", "mlflow.*", "transformers.*", "torch.*", "onnxruntime.*",
+]
 ignore_missing_imports = true

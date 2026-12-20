@@ -8,6 +8,10 @@ stages:
       params:
         - seed
         - datasets.${key}
+      deps:
+        - ml/src/darpan_ml/datasets/convert.py
+        - ml/src/darpan_ml/datasets/fetch.py
+        - ml/src/darpan_ml/datasets/formats.py
       outs:
         - data/processed/${key}
   synth:

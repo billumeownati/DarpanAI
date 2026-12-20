@@ -28,11 +28,16 @@ def _save_image(image: Image.Image, out_dir: Path, name: str) -> str:
 def convert_funsd(
     rows: Iterable[dict[str, Any]], out_dir: Path, label_names: Sequence[str], prefix: str = "funsd"
 ) -> list[KieRecord]:
-    """FUNSD rows (words, bboxes, ner_tags, image) to KIE records."""
+    """FUNSD rows (words, bboxes, ner_tags, image) to KIE records.
+
+    The Hub copy stores boxes on a 0-1000 scale (LayoutLM convention), not in pixels, so they
+    are rescaled to the saved image size.
+    """
     records = []
     for i, row in enumerate(rows):
         image: Image.Image = row["image"]
         rec_id = f"{prefix}-{row.get('id', i)}"
+        sx, sy = image.width / 1000, image.height / 1000
         records.append(
             KieRecord(
                 id=rec_id,
@@ -40,7 +45,7 @@ def convert_funsd(
                 width=image.width,
                 height=image.height,
                 words=list(row["words"]),
-                boxes=[[float(v) for v in box] for box in row["bboxes"]],
+                boxes=[[b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy] for b in row["bboxes"]],
                 labels=[label_names[t] for t in row["ner_tags"]],
             )
         )

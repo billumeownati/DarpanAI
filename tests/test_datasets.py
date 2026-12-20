@@ -63,6 +63,10 @@ def test_convert_funsd(tmp_path: Path) -> None:
     ]
     [rec] = convert.convert_funsd(rows, tmp_path, ["O", "B-HEADER", "I-HEADER", "B-QUESTION"])
     assert rec.labels == ["B-QUESTION", "O"]
+    # Source boxes are on a 0-1000 scale; they are rescaled to the 20x10 image.
+    rows[0]["bboxes"] = [[500, 500, 1000, 1000], [0, 0, 100, 100]]
+    [scaled] = convert.convert_funsd(rows, tmp_path, ["O", "B-HEADER", "I-HEADER", "B-QUESTION"])
+    assert scaled.boxes == [[10.0, 5.0, 20.0, 10.0], [0.0, 0.0, 2.0, 1.0]]
     assert (rec.width, rec.height) == (20, 10)
     assert Image.open(tmp_path / rec.image).mode == "RGB"
 

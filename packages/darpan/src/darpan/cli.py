@@ -1,10 +1,8 @@
-"""``darpan`` command line interface (Phase 0 stub)."""
+"""``darpan`` command line interface."""
 
 from __future__ import annotations
 
-import hashlib
 import json
-import mimetypes
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -12,7 +10,7 @@ from typing import Annotated
 import typer
 
 from darpan import __version__
-from darpan.schema import SCHEMA_VERSION, DarpanDoc, Provenance, Source, json_schema
+from darpan.schema import SCHEMA_VERSION, json_schema
 
 app = typer.Typer(help="DarpanAI: structured, verifiable data from documents and screenshots.")
 
@@ -42,26 +40,39 @@ def main(
 def parse(
     path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
     fmt: Annotated[OutputFormat, typer.Option("--format", "-f")] = OutputFormat.JSON,
+    layout: Annotated[
+        bool, typer.Option(help="Detect layout regions (needs the 'layout' extra).")
+    ] = True,
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write here, not stdout.")
+    ] = None,
 ) -> None:
-    """Parse a document or screenshot.
+    """Parse a PDF or image with the baseline pipeline (OCR, layout, receipt fields)."""
+    try:
+        from darpan.export import to_markdown
+        from darpan.ingest import UnsupportedFileError
+        from darpan.pipeline import BaselinePipeline
 
-    Phase 0 stub: no pipeline stages exist yet, so the result is an empty DarpanDoc that
-    records the source file's identity.
-    """
-    data = path.read_bytes()
-    doc = DarpanDoc(
-        source=Source(
-            filename=path.name,
-            sha256=hashlib.sha256(data).hexdigest(),
-            media_type=mimetypes.guess_type(path.name)[0],
-            size_bytes=len(data),
-        ),
-        provenance=Provenance(pipeline_version=__version__),
-    )
-    if fmt is OutputFormat.JSON:
-        typer.echo(doc.model_dump_json(indent=2))
+        pipeline = BaselinePipeline(layout=layout)
+        doc = pipeline.parse_path(path)
+    except ImportError as exc:
+        extra = "layout" if "transformers" in str(exc) or "torch" in str(exc) else "baseline"
+        typer.echo(
+            f"Missing dependency ({exc.name}). Install with: pip install 'darpan[{extra}]' "
+            "(or pass --no-layout to skip layout analysis).",
+            err=True,
+        )
+        raise typer.Exit(2) from exc
+    except UnsupportedFileError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+    text = doc.model_dump_json(indent=2) if fmt is OutputFormat.JSON else to_markdown(doc)
+    if output:
+        output.write_text(text, encoding="utf-8", newline="\n")
+        typer.echo(f"wrote {output}")
     else:
-        typer.echo(f"# {doc.source.filename}\n\n_No content extracted: no pipeline stages yet._")
+        typer.echo(text)
 
 
 @app.command()
