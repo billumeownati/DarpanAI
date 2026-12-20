@@ -221,3 +221,36 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- DarpanAI ----
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.vercel/
+
+# Model weights and experiment artifacts (data/ is managed by DVC, weights live on the Hugging Face Hub)
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+mlruns/
+mlartifacts/
+outputs/
+multirun/
+wandb/
+/dvc-cache/
+
+# Local services and uploads
+/storage/
+/uploads/
+*.sqlite
+*.db
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
