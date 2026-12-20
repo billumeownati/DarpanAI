@@ -3,6 +3,19 @@ stages:
   fetch@funsd:
     cmd: uv run darpan-data fetch funsd --out data/processed/funsd --split train
       --limit 0 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/datasets/convert.py
+      hash: md5
+      md5: 76f8cf22557ef71fd468781ff544ae64
+      size: 5129
+    - path: ml/src/darpan_ml/datasets/fetch.py
+      hash: md5
+      md5: b9470590f0513bb7bfc988359c3c63fd
+      size: 3015
+    - path: ml/src/darpan_ml/datasets/formats.py
+      hash: md5
+      md5: ee6a118b3707a7bfd5dddea42c60f118
+      size: 1522
     params:
       params.yaml:
         datasets.funsd:
@@ -12,12 +25,25 @@ stages:
     outs:
     - path: data/processed/funsd
       hash: md5
-      md5: 4201f6a9b810a7cdbf9a681153d294c4.dir
-      size: 26482622
+      md5: 30abc9a51b12d8a7eab5e178954e1d0b.dir
+      size: 26612801
       nfiles: 151
   fetch@cord:
     cmd: uv run darpan-data fetch cord --out data/processed/cord --split train 
       --limit 200 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/datasets/convert.py
+      hash: md5
+      md5: 76f8cf22557ef71fd468781ff544ae64
+      size: 5129
+    - path: ml/src/darpan_ml/datasets/fetch.py
+      hash: md5
+      md5: b9470590f0513bb7bfc988359c3c63fd
+      size: 3015
+    - path: ml/src/darpan_ml/datasets/formats.py
+      hash: md5
+      md5: ee6a118b3707a7bfd5dddea42c60f118
+      size: 1522
     params:
       params.yaml:
         datasets.cord:
@@ -33,6 +59,19 @@ stages:
   fetch@doclaynet:
     cmd: uv run darpan-data fetch doclaynet --out data/processed/doclaynet 
       --split validation --limit 200 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/datasets/convert.py
+      hash: md5
+      md5: 76f8cf22557ef71fd468781ff544ae64
+      size: 5129
+    - path: ml/src/darpan_ml/datasets/fetch.py
+      hash: md5
+      md5: b9470590f0513bb7bfc988359c3c63fd
+      size: 3015
+    - path: ml/src/darpan_ml/datasets/formats.py
+      hash: md5
+      md5: ee6a118b3707a7bfd5dddea42c60f118
+      size: 1522
     params:
       params.yaml:
         datasets.doclaynet:
@@ -51,8 +90,8 @@ stages:
     deps:
     - path: data/processed
       hash: md5
-      md5: 2cf358453f98ded985b0d367420aba1c.dir
-      size: 451876969
+      md5: 45ced7c6fcca240247a41325610d1b43.dir
+      size: 452007148
       nfiles: 1460
     outs:
     - path: data/manifest.json

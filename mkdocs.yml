@@ -6,6 +6,9 @@ theme:
 nav:
   - Home: index.md
   - DarpanDoc schema: schema.md
+  - Pipeline:
+      - Baseline pipeline: pipeline.md
+      - Baseline results: baselines.md
   - Data:
       - Pipeline and darpan-synth: data.md
       - Data licenses: data-licenses.md

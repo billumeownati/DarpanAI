@@ -40,7 +40,9 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 uv run darpan --version
-uv run darpan parse path/to/file.png      # Phase 0: emits an empty DarpanDoc
+uv run darpan parse path/to/file.png      # baseline pipeline: OCR, layout, receipt fields -> DarpanDoc JSON
+uv run darpan parse report.pdf -f md        # Markdown
+uv run darpan-bench run                     # baseline evaluation (writes docs/baselines.md)
 uv run playwright install chromium        # once, for darpan-synth
 uv run dvc repro data                     # fetch sample data and generate synthetic data
 docker compose up --build                 # api on :8000, plus postgres and redis

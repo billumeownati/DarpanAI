@@ -10,6 +10,21 @@ dependencies = [
     "typer>=0.15",
 ]
 
+[project.optional-dependencies]
+# Off-the-shelf baseline stages (CPU, ONNX Runtime): ingest and OCR.
+baseline = [
+    "numpy>=1.26",
+    "onnxruntime>=1.20",
+    "pillow>=11.0",
+    "pypdfium2>=4.30",
+    "rapidocr>=3.0",
+]
+# Pretrained layout detector (PyTorch). Heavy, so kept separate.
+layout = [
+    "torch>=2.5",
+    "transformers>=4.50",
+]
+
 [project.scripts]
 darpan = "darpan.cli:app"
 

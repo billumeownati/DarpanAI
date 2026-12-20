@@ -1,0 +1,30 @@
+[project]
+name = "darpan-bench"
+version = "0.1.0"
+description = "DarpanAI evaluation harness: metrics, suites and baseline results."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "darpan[baseline,layout]",
+    "darpan-ml",
+    "mlflow>=3.0",
+    "pycocotools>=2.0.8",
+    "pydantic>=2.9",
+    "rapidfuzz>=3.10",
+    "typer>=0.15",
+]
+
+[project.scripts]
+darpan-bench = "darpan_bench.cli:app"
+
+[tool.uv.sources]
+darpan = { workspace = true }
+darpan-ml = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/darpan_bench"]
