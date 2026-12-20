@@ -51,8 +51,8 @@ stages:
     deps:
     - path: data/processed
       hash: md5
-      md5: 646a5cc029ab97033067125af1063ca9.dir
-      size: 451876974
+      md5: 2cf358453f98ded985b0d367420aba1c.dir
+      size: 451876969
       nfiles: 1460
     outs:
     - path: data/manifest.json
@@ -65,8 +65,8 @@ stages:
     deps:
     - path: ml/src/darpan_ml/synth
       hash: md5
-      md5: e1e37a9b196a200441e5cd4c2b33cd39.dir
-      size: 20967
+      md5: 8e5c7fa82ffa471baa332f4d5cff9823.dir
+      size: 20640
       nfiles: 6
     params:
       params.yaml:
@@ -85,8 +85,8 @@ stages:
     deps:
     - path: ml/src/darpan_ml/synth
       hash: md5
-      md5: e1e37a9b196a200441e5cd4c2b33cd39.dir
-      size: 20967
+      md5: 8e5c7fa82ffa471baa332f4d5cff9823.dir
+      size: 20640
       nfiles: 6
     params:
       params.yaml:
