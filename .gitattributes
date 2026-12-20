@@ -1,0 +1,8 @@
+# Keep working-tree files LF on every platform. DVC hashes code dependencies byte for byte,
+# so CRLF checkouts (core.autocrlf=true on Windows) would otherwise invalidate dvc.lock.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
