@@ -1,7 +1,8 @@
 # ml
 
-Training code: Hydra configs, dataset builders, train/eval/export scripts.
+Data engineering and training code (workspace member `darpan-ml`).
 
-- `synth/`: darpan-synth, the synthetic data engine (Phase 1).
+- `src/darpan_ml/datasets/`: dataset and license registry (`registry.yaml`, the source of `docs/data-licenses.md`), downloaders, converters (`darpan-data` CLI).
+- `src/darpan_ml/synth/`: darpan-synth, the synthetic data engine (`darpan-synth` CLI).
 - `kaggle/`: thin Kaggle kernel wrappers. Training runs on Kaggle, not locally.
 - `notebooks/`: EDA only.

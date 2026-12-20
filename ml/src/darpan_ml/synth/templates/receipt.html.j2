@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: {{ s.backdrop }}; }
+  #page { width: {{ s.width }}px; padding: {{ s.pad }}px; background: {{ s.paper }};
+          color: {{ s.ink }}; font-family: {{ s.font }}; font-size: {{ s.size }}px;
+          line-height: 1.35; }
+  .c { text-align: center; }
+  .merchant { font-size: {{ s.size + 6 }}px; font-weight: bold; margin-bottom: 4px; }
+  .rule { border-top: 1px dashed {{ s.ink }}; margin: 8px 0; }
+  .row { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+  .row .name { flex: 1; overflow: hidden; }
+  .row .qty { width: 3em; text-align: right; }
+  .row .price { width: 6.5em; text-align: right; }
+  .total { font-weight: bold; font-size: {{ s.size + 2 }}px; }
+</style></head><body>
+<div id="page">
+  <div class="c">
+    <div class="merchant" data-region="merchant" data-type="title"
+         data-field="merchant_name">{{ r.merchant | words }}</div>
+    <div data-region="address" data-type="text">{{ r.address | words }}</div>
+    <div data-region="date" data-type="text" data-field="date"
+         data-norm="{{ r.date_iso }}">{{ r.date_text | words }}</div>
+  </div>
+  <div class="rule"></div>
+  <div data-region="items" data-type="table">
+  {% for it in r["items"] %}
+    <div class="row">
+      <span class="name" data-region="item-{{ loop.index }}-name" data-type="text"
+            data-field="item_name">{{ it.name | words }}</span>
+      <span class="qty" data-region="item-{{ loop.index }}-qty" data-type="text"
+            data-field="item_qty" data-norm="{{ it.qty }}">{{ ("%dx" % it.qty) | words }}</span>
+      <span class="price" data-region="item-{{ loop.index }}-price" data-type="text"
+            data-field="item_price" data-norm="{{ it.price }}">{{ it.price | words }}</span>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="rule"></div>
+  <div class="row" data-region="row-subtotal" data-type="text">
+    <span>{{ "Subtotal" | words }}</span>
+    <span data-region="subtotal" data-type="text" data-field="subtotal"
+          data-norm="{{ r.subtotal }}">{{ r.subtotal | words }}</span>
+  </div>
+  <div class="row" data-region="row-tax" data-type="text">
+    <span>{{ ("Tax %s%%" % r.tax_rate) | words }}</span>
+    <span data-region="tax" data-type="text" data-field="tax"
+          data-norm="{{ r.tax }}">{{ r.tax | words }}</span>
+  </div>
+  <div class="row total" data-region="row-total" data-type="text">
+    <span>{{ "TOTAL" | words }}</span>
+    <span data-region="total" data-type="text" data-field="total"
+          data-norm="{{ r.total }}">{{ r.total | words }}</span>
+  </div>
+  <div class="rule"></div>
+  <div class="c" data-region="payment" data-type="text">{{ r.payment | words }}</div>
+  <div class="c" data-region="footer" data-type="page_footer">{{ r.footer | words }}</div>
+</div>
+</body></html>

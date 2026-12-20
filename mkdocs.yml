@@ -6,3 +6,7 @@ theme:
 nav:
   - Home: index.md
   - DarpanDoc schema: schema.md
+  - Data:
+      - Pipeline and darpan-synth: data.md
+      - Data licenses: data-licenses.md
+      - EDA report: eda.md

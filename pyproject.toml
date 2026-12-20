@@ -9,16 +9,19 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["packages/darpan", "apps/api"]
+members = ["packages/darpan", "apps/api", "ml"]
 
 [tool.uv.sources]
 darpan = { workspace = true }
 darpan-api = { workspace = true }
+darpan-ml = { workspace = true }
 
 [dependency-groups]
 dev = [
     "darpan",
     "darpan-api",
+    "darpan-ml",
+    "dvc>=3.55",
     "httpx2",
     "mypy>=1.13",
     "pre-commit>=4.0",
@@ -33,7 +36,7 @@ docs = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/darpan/src", "apps/api/src", "tests"]
+src = ["packages/darpan/src", "apps/api/src", "ml/src", "tests"]
 
 [tool.ruff.lint]
 select = [
@@ -51,8 +54,12 @@ select = [
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/darpan/src", "apps/api/src", "tests"]
+files = ["packages/darpan/src", "apps/api/src", "ml/src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+
+[[tool.mypy.overrides]]
+module = ["datasets.*", "dvc.*", "matplotlib.*", "yaml"]
+ignore_missing_imports = true

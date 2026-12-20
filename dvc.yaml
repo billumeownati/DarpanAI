@@ -1,0 +1,31 @@
+stages:
+  fetch:
+    foreach: ${datasets}
+    do:
+      cmd: >-
+        uv run darpan-data fetch ${key} --out data/processed/${key}
+        --split ${item.split} --limit ${item.limit} --seed ${seed}
+      params:
+        - seed
+        - datasets.${key}
+      outs:
+        - data/processed/${key}
+  synth:
+    foreach: ${synth}
+    do:
+      cmd: >-
+        uv run darpan-synth generate ${key} --out data/processed/synth-${key}
+        --count ${item.count} --seed ${seed}
+      params:
+        - seed
+        - synth.${key}
+      deps:
+        - ml/src/darpan_ml/synth
+      outs:
+        - data/processed/synth-${key}
+  data:
+    cmd: uv run darpan-data manifest --root data/processed --out data/manifest.json
+    deps:
+      - data/processed
+    outs:
+      - data/manifest.json

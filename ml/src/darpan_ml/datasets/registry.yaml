@@ -1,0 +1,143 @@
+# Dataset and license registry. Source of docs/data-licenses.md (regenerate with
+# `uv run darpan-data licenses`). Re-check licenses before each release.
+#
+# verification:
+#   confirmed  - license text read from the dataset's own README or card
+#   declared   - only third-party metadata (e.g. a Hub mirror); may be wrong
+#   unverified - not checked; assume the most restrictive reading
+# restriction:
+#   permissive    - may be used for models shipped under MIT
+#   research-only - train/evaluate only; weights trained on it are labelled research-only
+#   unknown       - treated as research-only until resolved
+datasets:
+  - id: doclaynet
+    name: DocLayNet v1.2
+    task: layout
+    size: "80,863 pages, 11 classes"
+    hf_repo: docling-project/DocLayNet-v1.2
+    source_url: https://github.com/DS4SD/DocLayNet
+    license: CDLA-Permissive-1.0
+    evidence: "License line in the Hub README; Hub card metadata is empty."
+    verification: confirmed
+    restriction: permissive
+    fetch: true
+    notes: "Full dataset is about 40 GB; Phase 1 streams a bounded sample."
+  - id: publaynet
+    name: PubLayNet
+    task: layout
+    size: "~360k pages, 5 classes"
+    source_url: https://github.com/ibm-aur-nlp/PubLayNet
+    license: CDLA-Permissive-1.0
+    evidence: "Stated in the project plan; not re-read from the source."
+    verification: unverified
+    restriction: unknown
+  - id: pubtables-1m
+    name: PubTables-1M
+    task: table structure
+    size: "~1M tables"
+    hf_repo: bsmock/pubtables-1m
+    source_url: https://github.com/microsoft/table-transformer
+    license: CDLA-Permissive-2.0
+    evidence: "Hub README front matter."
+    verification: confirmed
+    restriction: permissive
+  - id: funsd
+    name: FUNSD
+    task: form KIE and linking
+    size: "199 forms"
+    hf_repo: nielsr/funsd
+    source_url: https://guillaumejaume.github.io/FUNSD/
+    license: "Non-commercial research (per original authors)"
+    evidence: "The Hub mirror states no license; terms recalled from the original page, not re-read."
+    verification: unverified
+    restriction: research-only
+    fetch: true
+  - id: cord
+    name: CORD v2
+    task: receipt KIE
+    size: "1,000 receipts (800/100/100)"
+    hf_repo: naver-clova-ix/cord-v2
+    source_url: https://github.com/clovaai/cord
+    license: CC-BY-4.0
+    evidence: "Hub README front matter."
+    verification: confirmed
+    restriction: permissive
+    fetch: true
+  - id: sroie
+    name: SROIE (ICDAR 2019)
+    task: receipt KIE and OCR
+    size: "973 receipts"
+    hf_repo: jsdnrs/ICDAR2019-SROIE
+    source_url: https://rrc.cvc.uab.es/?ch=13
+    license: "Competition terms (research); a Hub mirror declares CC-BY-4.0"
+    evidence: "Mirror metadata conflicts with the competition's research-use terms."
+    verification: declared
+    restriction: research-only
+  - id: xfund
+    name: XFUND
+    task: multilingual form KIE
+    size: "1,393 forms, 7 languages"
+    source_url: https://github.com/doc-analysis/XFUND
+    license: unknown
+    evidence: "Not checked."
+    verification: unverified
+    restriction: unknown
+  - id: rvl-cdip
+    name: RVL-CDIP
+    task: document classification
+    size: "400k images, 16 classes"
+    hf_repo: aharley/rvl_cdip
+    source_url: https://adamharley.com/rvl-cdip/
+    license: "Other (IIT-CDIP / UCSF Industry Documents terms)"
+    evidence: "Hub card says 'other' and points to the UCSF Industry Documents license page."
+    verification: declared
+    restriction: research-only
+  - id: docvqa
+    name: DocVQA (single page)
+    task: document QA
+    size: "~50k questions"
+    hf_repo: lmms-lab/DocVQA
+    source_url: https://rrc.cvc.uab.es/?ch=17
+    license: "Competition terms (research); a Hub mirror declares Apache-2.0"
+    evidence: "Mirror metadata conflicts with the competition's research-use terms."
+    verification: declared
+    restriction: research-only
+  - id: doctamper
+    name: DocTamper
+    task: tamper localization
+    size: "170k images"
+    source_url: https://github.com/qcf-568/DocTamper
+    license: "Research only, available on request"
+    evidence: "Stated in the project plan; not re-read from the source."
+    verification: unverified
+    restriction: research-only
+  - id: rico
+    name: Rico
+    task: mobile UI screenshots
+    size: "66k screens"
+    hf_repo: creative-graphic-design/Rico
+    source_url: http://www.interactionmining.org/rico.html
+    license: unknown
+    evidence: "The Hub mirror's README says the license is not specified and must be verified."
+    verification: unverified
+    restriction: unknown
+  - id: screenspot-pro
+    name: ScreenSpot-Pro
+    task: GUI grounding (evaluation only)
+    size: "1,581 items"
+    hf_repo: likaixin/ScreenSpot-Pro
+    source_url: https://gui-agent.github.io/grounding-leaderboard/
+    license: "MIT (Hub mirror metadata)"
+    evidence: "Another mirror (Voxel51) lists the license as 'More Information Needed'."
+    verification: declared
+    restriction: unknown
+  - id: darpan-synth
+    name: darpan-synth
+    task: all (synthetic)
+    size: generated
+    source_url: https://github.com/billumeownati/DarpanAI
+    license: MIT
+    evidence: "Generated by this repository from generic, non-branded templates."
+    verification: confirmed
+    restriction: permissive
+    notes: "Fonts used at render time keep their own licenses; no brand assets are used."

@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; background: {{ s.wallpaper }}; color: {{ s.ink }};
+          font-family: {{ s.font }}; font-size: {{ s.size }}px; line-height: 1.35;
+          padding-bottom: 14px; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+         background: {{ s.bar }}; color: #fff; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.35);
+            display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  .day { text-align: center; margin: 12px 0 6px; font-size: {{ s.size - 3 }}px; opacity: .7; }
+  .m { display: flex; margin: 5px 10px; }
+  .m.out { justify-content: flex-end; }
+  .bubble { max-width: 72%; padding: 7px 10px 5px; border-radius: 12px; }
+  .in .bubble { background: {{ s.bubble_in }}; border-top-left-radius: 3px; }
+  .out .bubble { background: {{ s.bubble_out }}; border-top-right-radius: 3px; }
+  .time { text-align: right; font-size: {{ s.size - 4 }}px; opacity: .6; margin-top: 2px; }
+</style></head><body>
+<div id="page">
+  <div class="bar" data-region="header" data-type="ui_navbar">
+    <div class="avatar" data-region="avatar" data-type="ui_icon">{{ r.contact[0] }}</div>
+    <div data-region="contact" data-type="text"
+         data-field="contact_name">{{ r.contact | words }}</div>
+  </div>
+  <div class="day" data-region="day" data-type="text">{{ r.day | words }}</div>
+  {% for m in r.messages %}
+  <div class="m {{ m.direction }}">
+    <div class="bubble">
+      <div data-region="msg-{{ loop.index }}" data-type="text"
+           data-field="message_{{ 'incoming' if m.direction == 'in' else 'outgoing' }}">
+        {{ m.text | words }}</div>
+      <div class="time" data-region="time-{{ loop.index }}" data-type="text">
+        {{ m.time | words }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+</body></html>

@@ -1,0 +1,58 @@
+# Data
+
+DarpanAI's data pipeline is a [DVC](https://dvc.org) pipeline defined in `dvc.yaml`, with all
+knobs in `params.yaml`. Raw datasets are streamed from the Hugging Face Hub; only a bounded
+sample is downloaded and converted. Large data is never committed to git.
+
+## Reproduce
+
+```bash
+uv sync
+uv run playwright install chromium     # needed by darpan-synth
+uv run dvc repro data                   # fetch + convert + synthesize + manifest
+uv run darpan-data eda                  # regenerate the EDA report
+```
+
+| Stage | Command | Output |
+|---|---|---|
+| `fetch@funsd`, `fetch@cord`, `fetch@doclaynet` | `darpan-data fetch` | `data/processed/<id>/` (`records.jsonl` or COCO `annotations.json`, `images/`, `summary.json`) |
+| `synth@receipt`, `synth@chat` | `darpan-synth generate` | `data/processed/synth-<kind>/` (`images/`, `labels/*.json`, `index.jsonl`) |
+| `data` | `darpan-data manifest` | `data/manifest.json` |
+
+Sample sizes are set in `params.yaml`. Raise `limit` (0 means all rows) for full runs, which
+belong on Kaggle rather than a laptop.
+
+## Formats
+
+- **Layout** (DocLayNet): COCO detection files with the 11 DocLayNet classes.
+- **KIE** (FUNSD, CORD): JSON Lines of `KieRecord` (words, boxes, one label per word, optional
+  document-level `fields`).
+- **Synthetic**: each image has a [DarpanDoc](schema.md) JSON label with exact word, line and
+  region boxes plus entities, so the same schema serves ground truth and predictions.
+
+## darpan-synth
+
+Jinja templates are rendered in headless Chromium (Playwright). Templates wrap each word in a
+span and mark layout blocks with `data-region`, `data-type` and `data-field`, so boxes come
+straight from the DOM and need no annotation. Generation is deterministic for a given seed.
+
+```bash
+uv run darpan-synth generate receipt --out data/processed/synth-receipt --count 100 --seed 0
+uv run darpan-synth generate chat --out data/processed/synth-chat --count 100 --seed 0
+```
+
+Templates are generic and non-branded. v0 covers English receipts and chat screenshots;
+tables, UPI-style confirmations, tamper edits and Hindi/Bengali come in later phases.
+
+## Licenses
+
+See [Data licenses](data-licenses.md), generated from the registry in
+`ml/src/darpan_ml/datasets/registry.yaml`. Every entry records how the license was verified;
+anything not confirmed from the dataset's own page is treated as research-only. The
+[EDA report](eda.md) summarizes the fetched and synthetic samples.
+
+## Remote storage
+
+No DVC remote is configured yet, so `dvc pull` has nothing to fetch and data is rebuilt locally
+with `dvc repro`. Once a remote exists (for example a DagsHub or Google Drive bucket):
+`dvc remote add -d storage <url>` and `dvc push`.
