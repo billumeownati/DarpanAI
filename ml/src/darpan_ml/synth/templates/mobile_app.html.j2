@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; font-family: {{ s.font }}; font-size: 14px; line-height: 1.35;
+          background: {{ '#121212' if s.dark else '#f6f7f9' }};
+          color: {{ '#f1f1f1' if s.dark else '#202124' }}; }
+  .status { display: flex; justify-content: space-between; padding: 8px 16px; font-size: 12px;
+            background: {{ s.accent }}; color: #fff; }
+  .appbar { background: {{ s.accent }}; color: #fff; padding: 6px 16px 16px; font-size: 22px;
+            font-weight: bold; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+         background: {{ '#1e1e1e' if s.dark else '#fff' }};
+         border-bottom: 1px solid {{ '#2c2c2c' if s.dark else '#eceff1' }}; }
+  .ico { width: 38px; height: 38px; border-radius: 50%; background: {{ s.accent }}33;
+         flex: none; }
+  .grow { flex: 1; }
+  .sub { font-size: 12px; opacity: .65; }
+  .amt { font-weight: bold; }
+  .hero { margin: 14px 16px; padding: 18px; border-radius: 12px; background: {{ s.accent }};
+          color: #fff; font-size: 20px; font-weight: bold; }
+  .btn { display: inline-block; margin-top: 12px; background: #fff; color: {{ s.accent }};
+         padding: 8px 18px; border-radius: 20px; font-size: 14px; }
+  .tabs { display: flex; justify-content: space-around; padding: 10px 4px 14px;
+          background: {{ '#1e1e1e' if s.dark else '#fff' }}; border-top: 1px solid #ccc;
+          font-size: 11px; position: relative; }
+  .tab { text-align: center; }
+  .tab .ico { width: 24px; height: 24px; margin: 0 auto 3px; }
+</style></head><body>
+<div id="page">
+  <div class="status" data-region="status" data-type="ui_navbar">
+    <span>{{ r.time | words }}</span><span>{{ r.battery | words }}</span>
+  </div>
+  <div class="appbar" data-region="appbar" data-type="ui_navbar">
+    <span data-region="title" data-type="title">{{ r.title | words }}</span>
+  </div>
+  {% if r.kind in ['bank', 'food'] %}
+  <div class="hero" data-region="hero" data-type="ui_image">
+    <span data-region="hero-text" data-type="text">{{ r.hero | words }}</span><br>
+    <span class="btn" data-region="hero-cta" data-type="ui_button">{{ r.cta | words }}</span>
+  </div>
+  {% endif %}
+  {% for x in r.rows %}
+  <div class="row" data-region="row-{{ loop.index }}" data-type="list_item">
+    <div class="ico" data-region="ico-{{ loop.index }}" data-type="ui_icon"></div>
+    <div class="grow">
+      <div data-region="row-a-{{ loop.index }}" data-type="text">{{ x.a | words }}</div>
+      <div class="sub" data-region="row-b-{{ loop.index }}" data-type="text">{{ x.b | words }}</div>
+    </div>
+    {% if x.c %}<div class="amt" data-region="row-c-{{ loop.index }}" data-type="text">{{ x.c | words }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="tabs" data-region="tabbar" data-type="ui_navbar">
+    {% for t in r.tabs %}<div class="tab"><div class="ico"></div>{{ t | words }}</div>{% endfor %}
+  </div>
+</div>
+</body></html>

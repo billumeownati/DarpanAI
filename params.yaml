@@ -18,3 +18,17 @@ synth:
     count: 300
   chat:
     count: 150
+  web_page:
+    count: 300
+  mobile_app:
+    count: 300
+  code_ide:
+    count: 300
+  dashboard_chart:
+    count: 300
+  payment_confirmation:
+    count: 300
+  dialog_error:
+    count: 300
+  spreadsheet:
+    count: 300

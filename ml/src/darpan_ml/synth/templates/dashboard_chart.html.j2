@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; font-family: {{ s.font }}; font-size: 14px;
+          background: {{ '#0f172a' if s.dark else '#f1f5f9' }};
+          color: {{ '#e2e8f0' if s.dark else '#0f172a' }}; display: flex; }
+  .side { width: 180px; padding: 20px 0; flex: none; background: {{ '#020617' if s.dark else '#1e293b' }};
+          color: #cbd5e1; }
+  .side div { padding: 9px 22px; }
+  .side .on { background: {{ s.accent }}; color: #fff; }
+  .main { flex: 1; padding: 22px 26px; min-width: 0; }
+  h1 { font-size: 24px; margin: 0 0 16px; }
+  .card { background: {{ '#1e293b' if s.dark else '#fff' }}; border-radius: 10px; padding: 16px;
+          box-shadow: 0 1px 3px #0002; }
+  .kpis { display: flex; gap: 16px; margin-bottom: 16px; }
+  .kpis .card { flex: 1; }
+  .val { font-size: 26px; font-weight: bold; margin: 4px 0; }
+  .up { color: #16a34a; } .down { color: #dc2626; }
+  .charts { display: flex; gap: 16px; margin-bottom: 16px; }
+  .bars { flex: 2; }
+  .plot { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 10px 0 4px;
+          border-bottom: 1px solid #94a3b8; }
+  .bar { flex: 1; background: {{ s.accent }}; border-radius: 4px 4px 0 0; }
+  .labels { display: flex; gap: 10px; font-size: 11px; opacity: .7; }
+  .labels span { flex: 1; text-align: center; }
+  .pie { flex: 1; }
+  .donut { width: 130px; height: 130px; border-radius: 50%; margin: 8px auto 12px;
+           background: conic-gradient({{ s.accent }} 0 {{ r.pie[0].pct }}%, #f59e0b 0 {{ r.pie[0].pct + r.pie[1].pct }}%, #94a3b8 0 100%); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #94a3b855; }
+</style></head><body>
+<div id="page">
+  <div class="side" data-region="sidebar" data-type="ui_navbar">
+    {% for n in r.side %}<div class="{{ 'on' if loop.first else '' }}">{{ n | words }}</div>{% endfor %}
+  </div>
+  <div class="main">
+    <h1 data-region="title" data-type="title">{{ r.title | words }}</h1>
+    <div class="kpis">
+      {% for k in r.kpis %}
+      <div class="card" data-region="kpi-{{ loop.index }}" data-type="text">
+        <div style="opacity:.7">{{ k.label | words }}</div>
+        <div class="val">{{ k.value | words }}</div>
+        <div class="{{ 'up' if k.delta.startswith('+') else 'down' }}">{{ k.delta | words }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="charts">
+      <div class="card bars" data-region="barchart" data-type="picture">
+        <b>{{ 'Monthly trend' | words }}</b>
+        <div class="plot">{% for b in r.bars %}<div class="bar" style="height: {{ b }}%"></div>{% endfor %}</div>
+        <div class="labels">{% for m in r.months %}<span>{{ m | words }}</span>{% endfor %}</div>
+      </div>
+      <div class="card pie" data-region="piechart" data-type="picture">
+        <b>{{ 'Traffic share' | words }}</b>
+        <div class="donut"></div>
+        {% for p in r.pie %}<div>{{ p.name | words }} {{ (p.pct ~ '%') | words }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="card" data-region="table" data-type="table">
+      <table>
+        <tr><th>{{ 'Customer' | words }}</th><th>{{ 'Status' | words }}</th><th>{{ 'Amount' | words }}</th></tr>
+        {% for x in r.rows %}<tr><td>{{ x.a | words }}</td><td>{{ x.b | words }}</td><td>{{ x.c | words }}</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -348,8 +348,16 @@ def train_quality(
 
 # ----------------------------------------------------------------------------- router
 
-# Processed-data folders that map directly onto a router class.
-SOURCE_LABELS = {"synth-chat": "chat", "synth-receipt": "receipt", "cord": "receipt"}
+# Processed-data folders that map directly onto a router class: CORD is receipts, and a
+# `synth-<class>` folder holds one router class.
+SOURCE_LABELS = {"cord": "receipt"}
+
+
+def source_label(folder: str) -> str | None:
+    if folder in SOURCE_LABELS:
+        return SOURCE_LABELS[folder]
+    name = folder.removeprefix("synth-")
+    return name if folder.startswith("synth-") and name in CLASS_TO_ID else None
 
 
 def class_name(folder: str) -> str:
@@ -371,7 +379,7 @@ def labeled_items(
     """
     by_class: dict[str, list[Path]] = {}
     for root in roots:
-        label = SOURCE_LABELS.get(root.name)
+        label = source_label(root.name)
         for _, path in list_images([root]):
             name = label or class_name(path.parent.name)
             if name in CLASS_TO_ID and split_of(f"{root.name}/{path.name}") == split:

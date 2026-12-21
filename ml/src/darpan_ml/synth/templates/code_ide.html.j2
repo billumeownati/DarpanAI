@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px;
+          background: {{ '#1e1e1e' if s.dark else '#ffffff' }};
+          color: {{ '#cccccc' if s.dark else '#333333' }}; }
+  .title { padding: 6px 12px; text-align: center; font-size: 12px;
+           background: {{ '#323233' if s.dark else '#dddddd' }}; }
+  .main { display: flex; }
+  .side { width: {{ s.side }}px; padding: 8px 0; flex: none;
+          background: {{ '#252526' if s.dark else '#f3f3f3' }}; }
+  .side div { padding: 3px 14px; }
+  .side .on { background: {{ '#37373d' if s.dark else '#e4e6f1' }}; }
+  .editor { flex: 1; min-width: 0; }
+  .tabs { display: flex; background: {{ '#2d2d2d' if s.dark else '#ececec' }}; }
+  .tab { padding: 7px 14px; border-right: 1px solid #0003; }
+  .tab.on { background: {{ '#1e1e1e' if s.dark else '#fff' }}; }
+  .code { padding: 8px 0; font-family: Consolas, 'Courier New', monospace; font-size: {{ s.size }}px; }
+  .ln { display: flex; line-height: 1.55; }
+  .no { width: 46px; text-align: right; padding-right: 14px; opacity: .45; flex: none; }
+  .txt { white-space: pre; }
+  .w { margin-right: .6em; }
+  .kw { color: {{ '#569cd6' if s.dark else '#0000ff' }}; }
+  .st { color: {{ '#ce9178' if s.dark else '#a31515' }}; }
+  .cm { color: {{ '#6a9955' if s.dark else '#008000' }}; }
+  .id { color: {{ '#9cdcfe' if s.dark else '#001080' }}; }
+  .status { display: flex; justify-content: space-between; padding: 4px 12px; color: #fff;
+            background: #007acc; font-size: 12px; }
+</style></head><body>
+<div id="page">
+  <div class="title" data-region="title" data-type="ui_navbar">{{ (r.open ~ ' - Visual Studio Code') | words }}</div>
+  <div class="main">
+    <div class="side" data-region="explorer" data-type="list_item">
+      <div style="opacity:.7">{{ 'EXPLORER' | words }}</div>
+      {% for f in r.files %}<div class="{{ 'on' if f == r.open else '' }}">{{ f | words }}</div>{% endfor %}
+    </div>
+    <div class="editor">
+      <div class="tabs" data-region="tabs" data-type="ui_navbar">
+        {% for t in r.tabs %}<div class="tab {{ 'on' if loop.first else '' }}">{{ t | words }}</div>{% endfor %}
+      </div>
+      <div class="code" data-region="code" data-type="text">
+        {% for ln in r.lines %}
+        <div class="ln"><span class="no">{{ r.first + loop.index0 }}</span>
+          <span class="txt" style="padding-left: {{ ln.indent * 2 }}ch">{% for t in ln.toks %}<span class="w {{ t.k }}">{{ t.t }}</span>{% endfor %}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="status" data-region="status" data-type="ui_navbar">
+    <span>{{ r.branch | words }}</span><span>{{ r.pos | words }} &nbsp; {{ r.lang | words }}</span>
+  </div>
+</div>
+</body></html>

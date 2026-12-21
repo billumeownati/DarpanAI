@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  {% set skin = {'green': '#0f9d58', 'purple': '#5f259f', 'blue': '#0b63ce'}[r.skin] %}
+  #page { width: {{ s.width }}px; font-family: {{ s.font }}; font-size: 14px; line-height: 1.4;
+          background: {{ '#121212' if s.dark else '#ffffff' }};
+          color: {{ '#f1f1f1' if s.dark else '#202124' }}; padding-bottom: 26px; }
+  .top { padding: 34px 20px 24px; text-align: center;
+         background: {{ skin if r.skin != 'green' else (('#121212') if s.dark else '#ffffff') }};
+         color: {{ '#fff' if r.skin != 'green' else (('#f1f1f1') if s.dark else '#202124') }}; }
+  .tick { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 14px;
+          background: {{ '#fff' if r.skin != 'green' else skin }}; color: {{ skin if r.skin != 'green' else '#fff' }};
+          font-size: 38px; line-height: 64px; font-weight: bold; }
+  .status { font-size: 17px; font-weight: bold; margin-bottom: 6px; }
+  .amount { font-size: 38px; font-weight: bold; margin: 6px 0; }
+  .card { margin: 16px 16px 0; padding: 14px 16px; border-radius: 12px;
+          border: 1px solid {{ '#333' if s.dark else '#e3e5e8' }}; }
+  .k { opacity: .6; font-size: 12px; margin-top: 10px; }
+  .k:first-child { margin-top: 0; }
+  .v { font-weight: bold; word-break: break-all; }
+  .btns { display: flex; gap: 10px; margin: 18px 16px 0; }
+  .btn { flex: 1; text-align: center; padding: 11px; border-radius: 22px; font-weight: bold;
+         border: 1px solid {{ skin }}; color: {{ skin }}; }
+</style></head><body>
+<div id="page">
+  <div class="top" data-region="top" data-type="ui_image">
+    <div class="tick" data-region="tick" data-type="ui_icon">&#10003;</div>
+    <div class="status" data-region="status" data-type="text" data-field="status">{{ r.status | words }}</div>
+    <div class="amount" data-region="amount" data-type="text" data-field="amount" data-norm="{{ r.amount_norm }}">{{ r.amount | words }}</div>
+    <div data-region="date" data-type="text" data-field="date" data-norm="{{ r.date_iso }}">{{ r.date_text | words }}</div>
+  </div>
+  <div class="card" data-region="details" data-type="text">
+    <div class="k">{{ 'Paid to' | words }}</div>
+    <div class="v" data-region="payee" data-type="text" data-field="payee_name">{{ r.payee | words }}</div>
+    <div class="k">{{ 'UPI ID' | words }}</div>
+    <div class="v" data-region="handle" data-type="text" data-field="upi_id">{{ r.handle | words }}</div>
+    <div class="k">{{ 'Paid from' | words }}</div>
+    <div class="v" data-region="bank" data-type="text" data-field="bank_account">{{ r.bank | words }}</div>
+    {% if r.note %}<div class="k">{{ 'Note' | words }}</div><div class="v">{{ r.note | words }}</div>{% endif %}
+    <div class="k">{{ 'Transaction ID' | words }}</div>
+    <div class="v" data-region="txn" data-type="text" data-field="transaction_id">{{ r.txn | words }}</div>
+    <div class="k">{{ 'UPI Ref. No.' | words }}</div>
+    <div class="v" data-region="upi-ref" data-type="text" data-field="upi_reference">{{ r.upi | words }}</div>
+  </div>
+  <div class="btns">
+    <div class="btn" data-region="share" data-type="ui_button">{{ 'Share receipt' | words }}</div>
+    <div class="btn" data-region="done" data-type="ui_button">{{ 'Done' | words }}</div>
+  </div>
+</div>
+</body></html>

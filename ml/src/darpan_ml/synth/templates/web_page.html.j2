@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; font-family: {{ s.font }}; font-size: 15px; line-height: 1.5;
+          background: {{ '#111827' if s.dark else '#ffffff' }};
+          color: {{ '#e5e7eb' if s.dark else '#1f2937' }}; }
+  .chrome { background: {{ s.chrome }}; padding: 8px 12px 0; }
+  .tab { display: inline-block; background: #fff; padding: 7px 16px; border-radius: 8px 8px 0 0;
+         font-size: 13px; color: #202124; }
+  .urlbar { background: #fff; margin: 0 -12px; padding: 7px 12px; display: flex; gap: 10px;
+            align-items: center; border-bottom: 1px solid #ccc; }
+  .url { flex: 1; background: #f1f3f4; border-radius: 16px; padding: 4px 14px; font-size: 13px;
+         color: #202124; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #bbb; display: inline-block; }
+  nav { display: flex; align-items: center; gap: 22px; padding: 16px 40px;
+        border-bottom: 1px solid {{ '#374151' if s.dark else '#e5e7eb' }}; }
+  .brand { font-weight: bold; font-size: 20px; color: {{ s.accent }}; margin-right: auto; }
+  .btn { background: {{ s.accent }}; color: #fff; padding: 9px 20px; border-radius: 6px;
+         display: inline-block; font-weight: bold; }
+  .hero { padding: 60px 40px; text-align: {{ 'center' if r.variant == 'landing' else 'left' }};
+          background: {{ '#1f2937' if s.dark else '#f3f4f6' }}; }
+  h1 { font-size: 38px; line-height: 1.2; margin: 0 0 14px; }
+  h2 { font-size: 22px; margin: 0 0 8px; }
+  .lead { font-size: 18px; opacity: .8; margin-bottom: 22px; }
+  .body { padding: 30px 40px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; padding: 10px 40px 40px; }
+  .card { width: calc(33% - 14px); border: 1px solid {{ '#374151' if s.dark else '#e5e7eb' }};
+          border-radius: 8px; overflow: hidden; }
+  .img { height: 110px; background: linear-gradient(135deg, {{ s.accent }}55, {{ s.accent }}15); }
+  .cardbody { padding: 12px 14px; }
+  .price { font-weight: bold; color: {{ s.accent }}; margin: 4px 0 8px; }
+  .cols { display: flex; gap: 30px; padding: 20px 40px 40px; }
+  .col { flex: 1; }
+  footer { display: flex; gap: 24px; padding: 22px 40px; font-size: 13px; opacity: .75;
+           border-top: 1px solid {{ '#374151' if s.dark else '#e5e7eb' }}; }
+</style></head><body>
+<div id="page">
+  <div class="chrome" data-region="chrome" data-type="ui_navbar">
+    <div class="tab" data-region="tab" data-type="text">{{ r.tab | words }}</div>
+    <div class="urlbar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <div class="url" data-region="url" data-type="ui_input" data-field="url">{{ r.url | words }}</div>
+    </div>
+  </div>
+  <nav data-region="nav" data-type="ui_navbar">
+    <div class="brand" data-region="brand" data-type="text">{{ r.brand | words }}</div>
+    {% for n in r.nav %}<span data-region="nav-{{ loop.index }}" data-type="text">{{ n | words }}</span>{% endfor %}
+    <span class="btn" data-region="nav-cta" data-type="ui_button">{{ r.cta | words }}</span>
+  </nav>
+  <div class="hero">
+    <h1 data-region="title" data-type="title">{{ r.title | words }}</h1>
+    <div class="lead" data-region="lead" data-type="text">{{ r.lead | words }}</div>
+    <span class="btn" data-region="hero-cta" data-type="ui_button">{{ r.cta | words }}</span>
+  </div>
+  {% if r.variant == 'article' %}
+  <div class="body">
+    {% for p in r.paras %}<p data-region="para-{{ loop.index }}" data-type="text">{{ p | words }}</p>{% endfor %}
+  </div>
+  {% elif r.variant == 'shop' %}
+  <div class="grid">
+    {% for c in r.cards %}
+    <div class="card" data-region="card-{{ loop.index }}" data-type="ui_image">
+      <div class="img"></div>
+      <div class="cardbody">
+        <div data-region="card-name-{{ loop.index }}" data-type="text"><b>{{ c.name | words }}</b></div>
+        <div class="price" data-region="card-price-{{ loop.index }}" data-type="text">{{ c.price | words }}</div>
+        <div data-region="card-blurb-{{ loop.index }}" data-type="text">{{ c.blurb | words }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cols">
+    {% for f in r.features %}
+    <div class="col">
+      <h2 data-region="feat-name-{{ loop.index }}" data-type="section_header">{{ f.name | words }}</h2>
+      <div data-region="feat-text-{{ loop.index }}" data-type="text">{{ f.text | words }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <footer data-region="footer" data-type="page_footer">
+    {% for f in r.footer %}<span>{{ f | words }}</span>{% endfor %}
+  </footer>
+</div>
+</body></html>

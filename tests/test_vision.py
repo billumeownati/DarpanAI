@@ -228,3 +228,20 @@ def test_router_items_use_folder_names_and_per_class_cap(tmp_path: Path) -> None
 
     assert {label for label, _ in items} <= {CLASS_TO_ID["scientific_report"], CLASS_TO_ID["memo"]}
     assert len(items) <= 4
+
+
+def test_synth_folders_map_to_router_classes() -> None:
+    pytest.importorskip("torch")
+    from darpan_ml.vision.sources import SCREEN_SOURCES
+    from darpan_ml.vision.train import source_label
+
+    assert source_label("synth-chat") == "chat"
+    assert source_label("synth-web_page") == "web_page"
+    assert source_label("cord") == "receipt"
+    assert source_label("funsd") is None
+    assert source_label("synth-not_a_class") is None
+    # every screenshot class except chat has a generated folder
+    labels = {source_label(name) for name in SCREEN_SOURCES}
+    from darpan.taxonomy import SCREENSHOT_CLASSES
+
+    assert labels == set(SCREENSHOT_CLASSES) - {"chat"}
