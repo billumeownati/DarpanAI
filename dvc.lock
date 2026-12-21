@@ -29,7 +29,7 @@ stages:
       size: 26612801
       nfiles: 151
   fetch@cord:
-    cmd: uv run darpan-data fetch cord --out data/processed/cord --split train 
+    cmd: uv run darpan-data fetch cord --out data/processed/cord --split train
       --limit 200 --seed 42
     deps:
     - path: ml/src/darpan_ml/datasets/convert.py
@@ -57,7 +57,7 @@ stages:
       size: 329030849
       nfiles: 202
   fetch@doclaynet:
-    cmd: uv run darpan-data fetch doclaynet --out data/processed/doclaynet 
+    cmd: uv run darpan-data fetch doclaynet --out data/processed/doclaynet
       --split validation --limit 200 --seed 42
     deps:
     - path: ml/src/darpan_ml/datasets/convert.py
@@ -85,7 +85,7 @@ stages:
       size: 73642880
       nfiles: 202
   data:
-    cmd: uv run darpan-data manifest --root data/processed --out 
+    cmd: uv run darpan-data manifest --root data/processed --out
       data/manifest.json
     deps:
     - path: data/processed
@@ -119,7 +119,7 @@ stages:
       size: 13171229
       nfiles: 602
   synth@chat:
-    cmd: uv run darpan-synth generate chat --out data/processed/synth-chat 
+    cmd: uv run darpan-synth generate chat --out data/processed/synth-chat
       --count 150 --seed 42
     deps:
     - path: ml/src/darpan_ml/synth

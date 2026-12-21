@@ -137,3 +137,51 @@ def test_field_scores() -> None:
     assert s["date"]["f1"] == 0  # predicted but wrong
     assert s["micro"]["n_gold"] == 3
     assert s["micro"]["n_pred"] == 3
+
+
+def test_render_preprocess_markdown_includes_every_section() -> None:
+    from darpan_bench.report import render_preprocess_markdown
+
+    methods = {
+        "ocr_vote": {
+            "model": "ocr-vote",
+            "accuracy": 0.9,
+            "ms_per_page": 3000.0,
+            "per_source": {"funsd": 0.9},
+        },
+        "learned": {
+            "model": "orientation@x",
+            "accuracy": 0.98,
+            "ms_per_page": 2.0,
+            "per_rotation": {"0": 0.98, "90": 0.98, "180": 0.98, "270": 0.98},
+            "per_source": {"funsd": 0.97},
+            "accuracy_conf_ge_0.9": 0.99,
+            "coverage_conf_ge_0.9": 0.9,
+        },
+    }
+    results = {
+        "environment": {"python": "3.12", "onnxruntime": "1.0"},
+        "runs": [
+            {"suite": "orientation", "n_pages": 10, "methods": methods},
+            {
+                "suite": "quality",
+                "n_pages": 10,
+                "methods": {
+                    "heuristic": {"spearman": 0.5},
+                    "learned": {"model": "q@x", "spearman": 0.86, "mae": 0.1},
+                },
+            },
+            {
+                "suite": "quality_validity",
+                "n_pages": 5,
+                "clean_det_recall": 0.95,
+                "retained_recall": {"blur": {"0.25": 0.99, "0.5": 0.8}},
+            },
+        ],
+    }
+    md = render_preprocess_markdown(results)
+    assert "## Orientation" in md
+    assert "## Quality" in md
+    assert "Does severity track OCR" in md
+    assert "98.0" in md
+    assert "0.860" in md

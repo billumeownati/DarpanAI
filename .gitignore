@@ -254,3 +254,6 @@ wandb/
 .idea/
 .DS_Store
 Thumbs.db
+
+# trained models are published to the Hugging Face Hub, not committed
+models/

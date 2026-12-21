@@ -66,8 +66,9 @@ def _clip01(value: float) -> float:
 class RapidOcrEngine:
     """Lazy wrapper: the models load on first use."""
 
-    def __init__(self) -> None:
+    def __init__(self, use_cls: bool = True) -> None:
         self._engine: Any = None
+        self.use_cls = use_cls  # RapidOCR's own 180-degree text-line classifier
 
     @property
     def model_id(self) -> str:
@@ -81,7 +82,9 @@ class RapidOcrEngine:
         if self._engine is None:
             from rapidocr import RapidOCR
 
-            self._engine = RapidOCR(params={"Global.log_level": "warning"})
+            self._engine = RapidOCR(
+                params={"Global.log_level": "warning", "Global.use_cls": self.use_cls}
+            )
         bgr = np.asarray(image.convert("RGB"))[:, :, ::-1]
         out = self._engine(bgr, return_word_box=True)
         if out.txts is None or len(out.txts) == 0:
@@ -120,4 +123,7 @@ class OcrStage:
             pages=inp.pages,
             lines=[self.engine.read(page) for page in inp.pages],
             model_ids=dict(ctx.model_ids),
+            rotations=inp.rotations,
+            quality=inp.quality,
+            classification=inp.classification,
         )

@@ -9,6 +9,9 @@ nav:
   - Pipeline:
       - Baseline pipeline: pipeline.md
       - Baseline results: baselines.md
+      - Orientation and quality: preprocessing.md
+      - Router and taxonomy: router.md
+      - Training: training.md
   - Data:
       - Pipeline and darpan-synth: data.md
       - Data licenses: data-licenses.md
