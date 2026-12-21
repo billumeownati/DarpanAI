@@ -14,7 +14,7 @@
         "ocr_vote": {
           "model": "ocr-vote(rapidocr)",
           "accuracy": 0.78,
-          "ms_per_page": 3532.9746430000023,
+          "ms_per_page": 4069.539960000002,
           "per_source": {
             "cord": 0.7,
             "doclaynet": 0.85,
@@ -25,22 +25,22 @@
         },
         "learned": {
           "model": "orientation@mobilenetv3_small_100-0",
-          "accuracy": 0.9725,
-          "ms_per_page": 4.813270499998907,
+          "accuracy": 0.99,
+          "ms_per_page": 5.810480249924694,
           "per_rotation": {
-            "0": 0.98,
-            "90": 0.96,
-            "180": 0.98,
-            "270": 0.97
+            "0": 0.99,
+            "90": 0.99,
+            "180": 0.99,
+            "270": 0.99
           },
           "per_source": {
-            "cord": 0.925,
-            "doclaynet": 0.975,
-            "funsd": 0.9625,
+            "cord": 0.95,
+            "doclaynet": 1.0,
+            "funsd": 1.0,
             "synth-chat": 1.0,
             "synth-receipt": 1.0
           },
-          "accuracy_conf_ge_0.9": 0.9922077922077922,
+          "accuracy_conf_ge_0.9": 0.9974025974025974,
           "coverage_conf_ge_0.9": 0.9625
         }
       }
@@ -54,8 +54,8 @@
         },
         "learned": {
           "model": "quality@mobilenetv3_small_100-0",
-          "spearman": 0.8387834016577496,
-          "mae": 0.12551342952387626
+          "spearman": 0.8905666217440341,
+          "mae": 0.09204438218406154
         }
       }
     },

@@ -1,0 +1,117 @@
+{
+  "kernel": "debayankhan/darpan-train-m1",
+  "hardware": "Kaggle GPU kernel",
+  "runs": {
+    "orientation": {
+      "task": "orientation",
+      "arch": "mobilenetv3_small_100",
+      "n_train_pages": 3200,
+      "n_test_pages": 2703,
+      "epochs": 30,
+      "final_train_loss": 0.22037232398986817,
+      "temperature": 0.7620276190953832,
+      "accuracy": 0.9623566407695153,
+      "accuracy_per_rotation": {
+        "0": 0.9655937846836848,
+        "90": 0.9596744358120607,
+        "180": 0.9641139474657787,
+        "270": 0.9600443951165372
+      },
+      "accuracy_per_source": {
+        "cord": 0.9642857142857143,
+        "data": 0.9601,
+        "doclaynet": 0.9941860465116279,
+        "funsd": 1.0,
+        "synth-chat": 1.0,
+        "synth-receipt": 1.0
+      },
+      "ece_raw": 0.034450566974711536,
+      "ece_calibrated": 0.00859043474061625,
+      "onnx_max_abs_diff": 1.0251998901367188e-05,
+      "latency_ms_cpu": 3.070896833332881
+    },
+    "quality": {
+      "task": "quality",
+      "arch": "mobilenetv3_small_100",
+      "n_train_pages": 3200,
+      "n_test_pages": 2703,
+      "epochs": 30,
+      "final_train_loss": 0.40216118812561036,
+      "spearman": 0.937670232022907,
+      "mae": 0.07436187700008436,
+      "onnx_max_abs_diff": 1.1444091796875e-05,
+      "latency_ms_cpu_per_patch": 3.158952900002987
+    },
+    "router_ood_eval": {
+      "task": "router",
+      "arch": "efficientnet_b0",
+      "n_train": 7457,
+      "n_test": 7135,
+      "classes_trained": [
+        "letter",
+        "form",
+        "email",
+        "handwritten",
+        "advertisement",
+        "scientific_report",
+        "scientific_publication",
+        "specification",
+        "news_article",
+        "budget",
+        "invoice",
+        "presentation",
+        "questionnaire",
+        "memo",
+        "receipt",
+        "chat"
+      ],
+      "final_train_loss": 0.3777329038363512,
+      "temperature": 0.968624653561908,
+      "accuracy": 0.7931324456902593,
+      "macro_f1": 0.8143937399744164,
+      "ece": 0.02932583142683933,
+      "ood_classes": [
+        "resume",
+        "file_folder"
+      ],
+      "ood_auroc_energy": 0.7931129642606868,
+      "ood_rejected_at_threshold": 0.156,
+      "in_dist_rejected_at_threshold": 0.0437281009110021,
+      "onnx_max_abs_diff": 0.03357517719268799,
+      "latency_ms_cpu": 10.815051233354705
+    },
+    "router": {
+      "task": "router",
+      "arch": "efficientnet_b0",
+      "n_train": 8457,
+      "n_test": 8135,
+      "classes_trained": [
+        "letter",
+        "form",
+        "email",
+        "handwritten",
+        "advertisement",
+        "scientific_report",
+        "scientific_publication",
+        "specification",
+        "file_folder",
+        "news_article",
+        "budget",
+        "invoice",
+        "presentation",
+        "questionnaire",
+        "resume",
+        "memo",
+        "receipt",
+        "chat"
+      ],
+      "final_train_loss": 0.3793457934052101,
+      "temperature": 0.9523322460496656,
+      "accuracy": 0.8059004302397049,
+      "macro_f1": 0.8218626244670005,
+      "ece": 0.024719892840417503,
+      "onnx_max_abs_diff": 1.9669532775878906e-05,
+      "latency_ms_cpu": 16.118801899998893
+    }
+  }
+}

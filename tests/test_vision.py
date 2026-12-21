@@ -189,3 +189,42 @@ def test_orientation_train_export_and_serve(tmp_path: Path) -> None:
     k, conf = engine.predict(Image.new("RGB", (160, 100), "white"))
     assert k in range(4)
     assert 0.25 <= conf <= 1.0
+
+
+def test_subsample_is_stable_and_spread() -> None:
+    from darpan_ml.vision.sources import subsample
+
+    paths = [Path(f"class/{i:04d}.png") for i in range(100)]
+    a, b = subsample(paths, 10), subsample(list(reversed(paths)), 10)
+    assert a == b  # independent of input order
+    assert len(a) == 10
+    assert max(int(p.stem) for p in a) > 50  # not just the first ten in sorted order
+    assert subsample(paths, None) is paths
+    assert subsample(paths, 500) is paths
+
+
+def test_per_root_cap_and_tiff_support(tmp_path: Path) -> None:
+    root = tmp_path / "scans"
+    root.mkdir()
+    for i in range(40):
+        Image.new("L", (80, 100), 255).save(root / f"s{i:03d}.tif")
+    pages = [len(load_split([root], s, per_root=3)) for s in ("train", "val", "test")]
+    assert all(n <= 3 for n in pages)
+    assert sum(pages) > 0  # TIFF files are found at all
+
+
+def test_router_items_use_folder_names_and_per_class_cap(tmp_path: Path) -> None:
+    pytest.importorskip("torch")
+    from darpan_ml.vision.train import class_name, labeled_items
+
+    assert class_name("Scientific Report") == class_name("scientific-report") == "scientific_report"
+    root = tmp_path / "docs"
+    for folder in ("scientific report", "memo", "not a class"):
+        (root / folder).mkdir(parents=True)
+        for i in range(30):
+            Image.new("RGB", (60, 80), "white").save(root / folder / f"{i:03d}.png")
+    items = labeled_items([root], "train", per_class=2)
+    from darpan.taxonomy import CLASS_TO_ID
+
+    assert {label for label, _ in items} <= {CLASS_TO_ID["scientific_report"], CLASS_TO_ID["memo"]}
+    assert len(items) <= 4

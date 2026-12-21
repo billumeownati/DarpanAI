@@ -198,8 +198,9 @@ def render_preprocess_markdown(results: dict[str, Any]) -> str:
         ]
     out += [
         "Sources are upright by construction (FUNSD, CORD, DocLayNet, darpan-synth), so the "
-        "rotation labels are free but the test is in-distribution; scanned archives (RVL-CDIP) "
-        "and photographed screens still need testing.",
+        "rotation labels are free but the test is in-distribution; RVL-CDIP scans were "
+        "scored in the Kaggle run (96.0%, see training), and photographed screens still need "
+        "testing.",
         "",
     ]
 
