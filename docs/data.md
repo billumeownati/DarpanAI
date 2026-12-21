@@ -50,8 +50,9 @@ a Windows-style box, a Mac-style alert, a 404 page or a toast), in light and dar
 
 Limits to keep in mind: text is English from fixed word lists, so prose is meaningless; charts
 are HTML and CSS (axis labels are exact words, the bars themselves are not labelled);
-a router trained on these classes has seen one generator's idea of a screenshot, so expect a
-domain gap on real screens until open real screenshots (Rico, WebUI) are added. The payment
+a router trained on these classes has seen one generator's idea of a screenshot, and the
+[real-screenshot check](router.md#real-screenshot-check) shows a large domain gap (22% accuracy on
+real screens). The payment
 screens carry entity labels (amount, payee, UPI ID, transaction ID, date, status) for the
 payment verifier in Phase 9; tamper edits, tables and Hindi/Bengali come later.
 
