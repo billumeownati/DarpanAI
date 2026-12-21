@@ -56,6 +56,33 @@ real screens). The payment
 screens carry entity labels (amount, payee, UPI ID, transaction ID, date, status) for the
 payment verifier in Phase 9; tamper edits, tables and Hindi/Bengali come later.
 
+## Open screenshot samples (router training)
+
+The synthetic screenshot classes do not transfer to real screens (see the
+[real-screenshot check](router.md#real-screenshot-check)), so the router also trains on samples of
+open real-screenshot datasets, chosen after reading each license (see
+[Data licenses](data-licenses.md)). Rico and WebUI are research-access agreements and are not used.
+
+| Source | License | Used for | Sample |
+|---|---|---|---|
+| GUI-Odyssey | CC-BY-4.0 | `mobile_app` (real Android screens, 201 apps) | 300 |
+| OSWorld-Auth (val and sample) | CC-BY-4.0 | `spreadsheet` (LibreOffice Calc), `code_ide` (VS Code), `web_page` (Chrome) | 200 / 100 / 196 |
+| DeskForge-1M (one shard) | MIT | not used: busy multi-window desktops, so the largest window is a weak label | 0 |
+
+```bash
+# download samples to data/external (git-ignored), then map them onto router classes
+uv run darpan-train external --odyssey data/external/GUI-Odyssey \
+  --osworld data/external/OSWorld-Auth/x --osworld data/external/OSWorld-Auth/val
+```
+
+The output is `data/processed/ext-screens/<class>/*.png` (long side 1,024 px) with a
+`manifest.json` that records the source, license and origin of every image. The router trainer
+picks the folder up automatically. Limits: the three real-desktop classes come from one Ubuntu
+VM with one theme, so they add real pixels but little variety; frames from one trajectory are
+near duplicates (at most four per trajectory are kept), which makes the held-out test slightly
+optimistic. The real-screenshot test set stays test-only and is the number that matters. App
+interfaces in these screenshots remain their owners' content, which the model card must say.
+
 ## Licenses
 
 See [Data licenses](data-licenses.md), generated from the registry in

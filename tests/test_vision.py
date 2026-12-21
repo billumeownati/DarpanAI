@@ -241,7 +241,7 @@ def test_synth_folders_map_to_router_classes() -> None:
     assert source_label("funsd") is None
     assert source_label("synth-not_a_class") is None
     # every screenshot class except chat has a generated folder
-    labels = {source_label(name) for name in SCREEN_SOURCES}
+    labels = {source_label(name) for name in SCREEN_SOURCES if name.startswith("synth-")}
     from darpan.taxonomy import SCREENSHOT_CLASSES
 
     assert labels == set(SCREENSHOT_CLASSES) - {"chat"}

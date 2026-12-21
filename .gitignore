@@ -260,3 +260,7 @@ models/
 
 # real-screenshot test set (captured locally; sources are listed in benchmarks/screens_sources.yaml)
 data/real-screens/
+
+# external screenshot samples (licenses in the dataset registry); never committed
+data/external/
+data/processed/ext-screens/

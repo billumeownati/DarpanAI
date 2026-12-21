@@ -14,18 +14,23 @@ from pathlib import Path
 from PIL import Image
 
 DEFAULT_SOURCES = ("funsd", "cord", "doclaynet", "synth-receipt", "synth-chat")
-# Synthetic screenshot classes: extra router data (each folder is one router class).
-SCREEN_SOURCES = tuple(
-    f"synth-{name}"
-    for name in (
-        "web_page",
-        "mobile_app",
-        "code_ide",
-        "dashboard_chart",
-        "payment_confirmation",
-        "dialog_error",
-        "spreadsheet",
-    )
+# Screenshot classes: extra router data. Each synth-<class> folder is one class; ext-screens is
+# sampled open datasets laid out as <class>/*.png (see vision/external.py).
+EXTERNAL_SCREENS = "ext-screens"
+SCREEN_SOURCES = (
+    EXTERNAL_SCREENS,
+    *(
+        f"synth-{name}"
+        for name in (
+            "web_page",
+            "mobile_app",
+            "code_ide",
+            "dashboard_chart",
+            "payment_confirmation",
+            "dialog_error",
+            "spreadsheet",
+        )
+    ),
 )
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 
