@@ -14,6 +14,19 @@ from pathlib import Path
 from PIL import Image
 
 DEFAULT_SOURCES = ("funsd", "cord", "doclaynet", "synth-receipt", "synth-chat")
+# Synthetic screenshot classes: extra router data (each folder is one router class).
+SCREEN_SOURCES = tuple(
+    f"synth-{name}"
+    for name in (
+        "web_page",
+        "mobile_app",
+        "code_ide",
+        "dashboard_chart",
+        "payment_confirmation",
+        "dialog_error",
+        "spreadsheet",
+    )
+)
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 
 

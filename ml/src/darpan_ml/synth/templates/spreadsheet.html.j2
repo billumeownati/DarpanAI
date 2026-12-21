@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; font-family: {{ s.font }}; font-size: {{ s.size }}px;
+          background: {{ '#1f1f1f' if s.dark else '#ffffff' }}; color: {{ '#e8e8e8' if s.dark else '#202124' }}; }
+  .title { padding: 8px 12px; background: {{ s.accent }}; color: #fff; font-weight: bold; }
+  .fx { display: flex; border-bottom: 1px solid #bbb; font-size: 13px; }
+  .ref { width: 80px; padding: 5px 10px; border-right: 1px solid #bbb; }
+  .fxv { padding: 5px 10px; flex: 1; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+  th, td { border: 1px solid {{ '#444' if s.dark else '#d0d7de' }}; padding: 4px 8px; height: 24px;
+           overflow: hidden; white-space: nowrap; text-align: left; }
+  th { background: {{ '#2b2b2b' if s.dark else '#f1f3f4' }}; font-weight: normal; text-align: center; }
+  th.rn { width: 36px; }
+  td.sel { outline: 2px solid {{ s.accent }}; outline-offset: -2px; }
+  .head td { font-weight: bold; background: {{ '#2f3b2f' if s.dark else '#e8f5e9' }}; }
+  .sheets { display: flex; gap: 2px; padding: 6px 10px; background: {{ '#2b2b2b' if s.dark else '#f1f3f4' }};
+            border-top: 1px solid #bbb; font-size: 13px; }
+  .sheets span { padding: 4px 14px; }
+  .sheets .on { background: {{ '#1f1f1f' if s.dark else '#fff' }}; color: {{ s.accent }}; font-weight: bold; }
+</style></head><body>
+<div id="page">
+  <div class="title" data-region="title" data-type="ui_navbar">{{ r.file | words }}</div>
+  <div class="fx" data-region="formula-bar" data-type="ui_input">
+    <div class="ref">{{ r.cellref | words }}</div><div class="fxv">{{ r.formula | words }}</div>
+  </div>
+  <div data-region="grid" data-type="table">
+  <table>
+    <tr><th class="rn"></th>{% for l in r.letters %}<th>{{ l }}</th>{% endfor %}</tr>
+    <tr class="head"><th class="rn">1</th>{% for h in r.heads %}<td>{{ h | words }}</td>{% endfor %}</tr>
+    {% for row in r.rows %}{% set ri = loop.index0 %}
+    <tr><th class="rn">{{ ri + 2 }}</th>{% for c in row %}<td class="{{ 'sel' if r.sel[0] == ri and r.sel[1] == loop.index0 else '' }}">{{ c | words }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  </div>
+  <div class="sheets" data-region="sheets" data-type="ui_navbar">
+    {% for sh in r.sheets %}<span class="{{ 'on' if loop.first else '' }}">{{ sh | words }}</span>{% endfor %}
+  </div>
+</div>
+</body></html>

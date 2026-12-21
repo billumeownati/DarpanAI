@@ -7,7 +7,7 @@ from typing import Annotated
 
 import typer
 
-from darpan_ml.vision.sources import DEFAULT_SOURCES
+from darpan_ml.vision.sources import DEFAULT_SOURCES, SCREEN_SOURCES
 
 app = typer.Typer(help="Train and export DarpanAI vision models.", no_args_is_help=True)
 
@@ -18,8 +18,9 @@ PerRoot = Annotated[
 Out = Annotated[Path, typer.Option(help="Where to write the ONNX model, sidecar and metrics.")]
 
 
-def _roots(data: Path, extra: list[Path] | None) -> list[Path]:
-    return [data / name for name in DEFAULT_SOURCES if (data / name).exists()] + list(extra or [])
+def _roots(data: Path, extra: list[Path] | None, screens: bool = False) -> list[Path]:
+    names = (*DEFAULT_SOURCES, *(SCREEN_SOURCES if screens else ()))
+    return [data / name for name in names if (data / name).exists()] + list(extra or [])
 
 
 @app.callback()
@@ -108,7 +109,7 @@ def router(
     """Train the image-only router (M2) with temperature scaling and an OOD threshold."""
     from darpan_ml.vision.train import train_router
 
-    roots = _roots(data, extra)
+    roots = _roots(data, extra, screens=True)
     result = train_router(
         roots,
         out,

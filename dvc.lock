@@ -90,23 +90,23 @@ stages:
     deps:
     - path: data/processed
       hash: md5
-      md5: 45ced7c6fcca240247a41325610d1b43.dir
-      size: 452007148
-      nfiles: 1460
+      md5: a933d215c1bc5748be804a4a3bea1ebb.dir
+      size: 577868120
+      nfiles: 5674
     outs:
     - path: data/manifest.json
       hash: md5
-      md5: 36f38dc02652b8d6709ce2072052faca
-      size: 1264
+      md5: 8c3d70783ff1f99f41be91c253afe676
+      size: 2818
   synth@receipt:
     cmd: uv run darpan-synth generate receipt --out data/processed/synth-receipt
       --count 300 --seed 42
     deps:
     - path: ml/src/darpan_ml/synth
       hash: md5
-      md5: 8e5c7fa82ffa471baa332f4d5cff9823.dir
-      size: 20640
-      nfiles: 6
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
     params:
       params.yaml:
         seed: 42
@@ -124,9 +124,9 @@ stages:
     deps:
     - path: ml/src/darpan_ml/synth
       hash: md5
-      md5: 8e5c7fa82ffa471baa332f4d5cff9823.dir
-      size: 20640
-      nfiles: 6
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
     params:
       params.yaml:
         seed: 42
@@ -138,3 +138,143 @@ stages:
       md5: 786ef20aa9b300bc6cd299b7414e7d18.dir
       size: 9549338
       nfiles: 302
+  synth@web_page:
+    cmd: uv run darpan-synth generate web_page --out
+      data/processed/synth-web_page --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.web_page:
+          count: 300
+    outs:
+    - path: data/processed/synth-web_page
+      hash: md5
+      md5: 4bc978e822adb03c9481e1dae80fada6.dir
+      size: 29647123
+      nfiles: 602
+  synth@mobile_app:
+    cmd: uv run darpan-synth generate mobile_app --out
+      data/processed/synth-mobile_app --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.mobile_app:
+          count: 300
+    outs:
+    - path: data/processed/synth-mobile_app
+      hash: md5
+      md5: 11db918bc317418f6722e7a522dc8f1f.dir
+      size: 15305928
+      nfiles: 602
+  synth@code_ide:
+    cmd: uv run darpan-synth generate code_ide --out
+      data/processed/synth-code_ide --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.code_ide:
+          count: 300
+    outs:
+    - path: data/processed/synth-code_ide
+      hash: md5
+      md5: 64290df87566b2653a851670756b3e41.dir
+      size: 21639209
+      nfiles: 602
+  synth@dashboard_chart:
+    cmd: uv run darpan-synth generate dashboard_chart --out
+      data/processed/synth-dashboard_chart --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.dashboard_chart:
+          count: 300
+    outs:
+    - path: data/processed/synth-dashboard_chart
+      hash: md5
+      md5: c0f01650a78456ca5cf272f609538ffa.dir
+      size: 18003871
+      nfiles: 602
+  synth@payment_confirmation:
+    cmd: uv run darpan-synth generate payment_confirmation --out
+      data/processed/synth-payment_confirmation --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.payment_confirmation:
+          count: 300
+    outs:
+    - path: data/processed/synth-payment_confirmation
+      hash: md5
+      md5: 43d170fc550cf6852727303eb98823d0.dir
+      size: 10845989
+      nfiles: 602
+  synth@dialog_error:
+    cmd: uv run darpan-synth generate dialog_error --out
+      data/processed/synth-dialog_error --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.dialog_error:
+          count: 300
+    outs:
+    - path: data/processed/synth-dialog_error
+      hash: md5
+      md5: 9179bbe9c764e0acaf51c13e96b28784.dir
+      size: 5676615
+      nfiles: 602
+  synth@spreadsheet:
+    cmd: uv run darpan-synth generate spreadsheet --out
+      data/processed/synth-spreadsheet --count 300 --seed 42
+    deps:
+    - path: ml/src/darpan_ml/synth
+      hash: md5
+      md5: 21ca462e9270eca75d1463281394388a.dir
+      size: 61803
+      nfiles: 14
+    params:
+      params.yaml:
+        seed: 42
+        synth.spreadsheet:
+          count: 300
+    outs:
+    - path: data/processed/synth-spreadsheet
+      hash: md5
+      md5: c9d0abca6f5e0547f6f4783c7c45ea59.dir
+      size: 24742090
+      nfiles: 602

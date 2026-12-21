@@ -44,7 +44,8 @@ With a router in the pipeline, `kie_rules` runs only for classes whose route inc
 |---|---|---|
 | darpan-synth (chat, receipt), CORD | `chat`, `receipt` | MIT / CC-BY-4.0, `confirmed` |
 | RVL-CDIP | the 16 document classes | `research-only`, `declared` only (see [data licenses](data-licenses.md)) |
-| Open screenshot sets (Rico, WebUI) and synthetic UI | remaining screenshot classes | to check one by one |
+| darpan-synth (web_page, mobile_app, code_ide, dashboard_chart, payment_confirmation, dialog_error, spreadsheet) | the seven other screenshot classes | MIT, `confirmed` |
+| Rico, WebUI (real screenshots) | not used yet: would measure and shrink the synthetic-to-real gap | to check one by one |
 
 **License note:** both Hub copies of RVL-CDIP list the license as `other` (IIT-CDIP / UCSF
 Industry Documents terms), which is not an open license, so the registry keeps it at
@@ -56,5 +57,8 @@ only open sources and are unaffected.
 
 A first router has been trained on Kaggle for the 18 classes that have data (16 RVL-CDIP
 classes, receipt, chat): 80.6% accuracy (target 90%), ECE 2.5% (target under 3%), and OOD
-energy AUROC 0.79 on two held-out classes. The seven other screenshot classes have no data yet.
+energy AUROC 0.79 on two held-out classes. The seven other screenshot classes now have 300 synthetic samples each (see
+[data](data.md#darpan-synth)) but the router has not been retrained on them. Synthetic-only classes
+are easy to separate from each other, so an accuracy number for them says little until real
+screenshots are tested.
 Details and the plan to close the gap are in [training](training.md#first-full-run-kaggle-gpu-2026-12-21).

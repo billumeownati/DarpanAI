@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  #page { width: {{ s.width }}px; height: {{ (s.width * 0.62) | int }}px; position: relative;
+          background: {{ s.backdrop }}; font-family: {{ s.font }}; font-size: 14px; overflow: hidden; }
+  .ghost { position: absolute; left: 4%; top: 6%; right: 4%; bottom: 6%; border-radius: 8px;
+           background: #ffffff22; }
+  .ghost i { display: block; height: 12px; margin: 22px 26px; border-radius: 6px;
+             background: #ffffff33; }
+  .dlg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+         width: {{ [s.width * 0.55, 460] | min | int }}px; border-radius: 8px; overflow: hidden;
+         background: {{ '#2d2d2d' if s.dark else '#ffffff' }}; color: {{ '#f1f1f1' if s.dark else '#202124' }};
+         box-shadow: 0 10px 40px #0008; }
+  .bar { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 13px;
+         background: {{ '#1f1f1f' if s.dark else '#e8eaed' }}; }
+  .body { display: flex; gap: 16px; padding: 22px 20px; }
+  .icon { flex: none; width: 44px; height: 44px; border-radius: 50%; background: {{ s.accent }};
+          color: #fff; text-align: center; line-height: 44px; font-size: 26px; font-weight: bold; }
+  .msg { font-size: 15px; line-height: 1.4; }
+  .code { opacity: .6; font-size: 12px; margin-top: 8px; }
+  .btns { display: flex; justify-content: flex-end; gap: 10px; padding: 0 18px 18px; }
+  .btn { padding: 7px 22px; border-radius: 5px; border: 1px solid #9aa0a6; }
+  .btn.first { background: {{ s.accent }}; border-color: {{ s.accent }}; color: #fff; }
+  .mac { text-align: center; border-radius: 14px; padding-top: 22px; }
+  .mac .icon { margin: 0 auto 10px; }
+  .mac .btns { justify-content: center; }
+  .big { position: absolute; inset: 0; text-align: center; padding-top: {{ (s.width * 0.12) | int }}px;
+         background: {{ '#1e1e1e' if s.dark else '#f8f9fa' }}; color: {{ '#f1f1f1' if s.dark else '#202124' }}; }
+  .big .n { font-size: 110px; font-weight: bold; color: {{ s.accent }}; line-height: 1.3; }
+  .toast { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); display: flex;
+           gap: 14px; align-items: center; padding: 14px 20px; border-radius: 8px;
+           background: #323232; color: #fff; }
+</style></head><body>
+<div id="page">
+  {% if r.variant == 'web404' %}
+  <div class="big">
+    <div class="n" data-region="number" data-type="title" data-field="error_code">{{ r.number | words }}</div>
+    <div style="font-size:24px;margin:14px 0 8px" data-region="title" data-type="section_header">{{ r.title | words }}</div>
+    <div data-region="message" data-type="text">{{ r.message | words }}</div>
+    <div class="btn first" style="display:inline-block;margin-top:22px" data-region="btn-1" data-type="ui_button">{{ 'Go back home' | words }}</div>
+  </div>
+  {% else %}
+  <div class="ghost"><i></i><i style="width:60%"></i><i style="width:80%"></i><i style="width:40%"></i></div>
+  {% if r.variant == 'toast' %}
+  <div class="toast" data-region="toast" data-type="ui_navbar">
+    <span data-region="message" data-type="text">{{ r.message | words }}</span>
+    <b data-region="btn-1" data-type="ui_button">{{ r.buttons[0] | words }}</b>
+  </div>
+  {% else %}
+  <div class="dlg {{ 'mac' if r.variant == 'mac' else '' }}" data-region="dialog" data-type="ui_image">
+    {% if r.variant == 'win' %}
+    <div class="bar" data-region="titlebar" data-type="ui_navbar"><span>{{ r.title | words }}</span><span>&#10005;</span></div>
+    {% endif %}
+    <div class="body" {% if r.variant == 'mac' %}style="display:block;padding-top:6px"{% endif %}>
+      <div class="icon" data-region="icon" data-type="ui_icon">{{ '!' if r.variant == 'win' else 'x' }}</div>
+      <div>
+        {% if r.variant == 'mac' %}<b data-region="title" data-type="title">{{ r.title | words }}</b><br>{% endif %}
+        <div class="msg" data-region="message" data-type="text">{{ r.message | words }}</div>
+        <div class="code" data-region="code" data-type="text" data-field="error_code">{{ r.detail | words }}</div>
+      </div>
+    </div>
+    <div class="btns">
+      {% for b in r.buttons %}<div class="btn {{ 'first' if loop.first else '' }}" data-region="btn-{{ loop.index }}" data-type="ui_button">{{ b | words }}</div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+</body></html>

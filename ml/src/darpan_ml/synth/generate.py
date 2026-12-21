@@ -1,4 +1,4 @@
-"""Sample generators (receipts, chat screenshots) and the dataset writer."""
+"""Sample generators (receipts and eight screenshot classes) and the dataset writer."""
 
 from __future__ import annotations
 
@@ -14,10 +14,31 @@ from faker import Faker
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 
 from darpan.schema import DarpanDoc
+from darpan_ml.synth import screens
 from darpan_ml.synth.render import GENERATOR, Capture, Renderer, build_doc, words_filter
 
-Kind = Literal["receipt", "chat"]
-KINDS: tuple[Kind, ...] = ("receipt", "chat")
+Kind = Literal[
+    "receipt",
+    "chat",
+    "web_page",
+    "mobile_app",
+    "code_ide",
+    "dashboard_chart",
+    "payment_confirmation",
+    "dialog_error",
+    "spreadsheet",
+]
+KINDS: tuple[Kind, ...] = (
+    "receipt",
+    "chat",
+    "web_page",
+    "mobile_app",
+    "code_ide",
+    "dashboard_chart",
+    "payment_confirmation",
+    "dialog_error",
+    "spreadsheet",
+)
 
 _ENV = Environment(
     loader=PackageLoader("darpan_ml.synth", "templates"),
@@ -226,6 +247,13 @@ def make_chat(rng: random.Random, fake: Faker) -> tuple[dict[str, Any], dict[str
 _MAKERS: dict[str, Callable[[random.Random, Faker], tuple[dict[str, Any], dict[str, Any], int]]] = {
     "receipt": make_receipt,
     "chat": make_chat,
+    "web_page": screens.make_web_page,
+    "mobile_app": screens.make_mobile_app,
+    "code_ide": screens.make_code_ide,
+    "dashboard_chart": screens.make_dashboard_chart,
+    "payment_confirmation": screens.make_payment_confirmation,
+    "dialog_error": screens.make_dialog_error,
+    "spreadsheet": screens.make_spreadsheet,
 }
 
 

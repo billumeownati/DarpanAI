@@ -16,7 +16,7 @@ uv run darpan-data eda                  # regenerate the EDA report
 | Stage | Command | Output |
 |---|---|---|
 | `fetch@funsd`, `fetch@cord`, `fetch@doclaynet` | `darpan-data fetch` | `data/processed/<id>/` (`records.jsonl` or COCO `annotations.json`, `images/`, `summary.json`) |
-| `synth@receipt`, `synth@chat` | `darpan-synth generate` | `data/processed/synth-<kind>/` (`images/`, `labels/*.json`, `index.jsonl`) |
+| `synth@<kind>` for receipt, chat and seven more screenshot classes | `darpan-synth generate` | `data/processed/synth-<kind>/` (`images/`, `labels/*.json`, `index.jsonl`) |
 | `data` | `darpan-data manifest` | `data/manifest.json` |
 
 Sample sizes are set in `params.yaml`. Raise `limit` (0 means all rows) for full runs, which
@@ -39,10 +39,21 @@ straight from the DOM and need no annotation. Generation is deterministic for a 
 ```bash
 uv run darpan-synth generate receipt --out data/processed/synth-receipt --count 100 --seed 0
 uv run darpan-synth generate chat --out data/processed/synth-chat --count 100 --seed 0
+uv run darpan-synth generate web_page --out data/processed/synth-web_page --count 100 --seed 0
 ```
 
-Templates are generic and non-branded. v0 covers English receipts and chat screenshots;
-tables, UPI-style confirmations, tamper edits and Hindi/Bengali come in later phases.
+Templates are generic and non-branded. Kinds: `receipt`, `chat`, and the seven screenshot classes
+the router needs: `web_page`, `mobile_app`, `code_ide`, `dashboard_chart`,
+`payment_confirmation`, `dialog_error`, `spreadsheet`. Each has several skins or layouts chosen
+by the seeded RNG (for example a web page is an article, a shop or a landing page; a dialog is
+a Windows-style box, a Mac-style alert, a 404 page or a toast), in light and dark themes.
+
+Limits to keep in mind: text is English from fixed word lists, so prose is meaningless; charts
+are HTML and CSS (axis labels are exact words, the bars themselves are not labelled);
+a router trained on these classes has seen one generator's idea of a screenshot, so expect a
+domain gap on real screens until open real screenshots (Rico, WebUI) are added. The payment
+screens carry entity labels (amount, payee, UPI ID, transaction ID, date, status) for the
+payment verifier in Phase 9; tamper edits, tables and Hindi/Bengali come later.
 
 ## Licenses
 
