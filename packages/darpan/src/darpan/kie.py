@@ -17,6 +17,7 @@ from decimal import Decimal, InvalidOperation
 
 from darpan.schema import BBox, DarpanDoc, Entity
 from darpan.stage import StageContext
+from darpan.taxonomy import runs_receipt_kie
 
 _NUMBER = re.compile(r"\d[\d.,]*\d|\d")
 _SUBTOTAL = re.compile(r"sub[\s\-]?total", re.I)
@@ -211,5 +212,7 @@ class ReceiptKieStage:
     version = "1"
 
     def run(self, inp: DarpanDoc, ctx: StageContext) -> DarpanDoc:
-        inp.entities = [*inp.entities, *extract_receipt_fields(inp)]
+        # Without a router every input is treated as a possible receipt (the baseline).
+        if inp.classification is None or runs_receipt_kie(inp.classification.label):
+            inp.entities = [*inp.entities, *extract_receipt_fields(inp)]
         return inp

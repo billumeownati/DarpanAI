@@ -153,3 +153,56 @@ def run(
     if not no_mlflow:
         _log_mlflow(runs, env, mlruns)
         typer.echo(f"logged {len(runs)} runs to MLflow at {mlruns}")
+
+
+@app.command()
+def preprocess(
+    processed: Annotated[Path, typer.Option(help="Processed data root.")] = Path("data/processed"),
+    models: Annotated[
+        Path, typer.Option(help="Folder with orientation.onnx / quality.onnx.")
+    ] = Path("models"),
+    pages: Annotated[int, typer.Option(help="Held-out pages for orientation and quality.")] = 100,
+    validity_pages: Annotated[int, typer.Option(help="Pages for the severity-vs-OCR check.")] = 20,
+    results: Annotated[Path, typer.Option()] = Path("benchmarks/results/preprocess.json"),
+    report: Annotated[Path, typer.Option()] = Path("docs/preprocessing.md"),
+) -> None:
+    """Orientation and quality: heuristic and OCR-vote baselines against the learned models."""
+    from darpan.ocr import RapidOcrEngine
+    from darpan.onnx_classifier import OnnxImageClassifier
+    from darpan.orient import OrientationEngine
+    from darpan.quality import QualityEngine
+    from darpan_bench import preprocess_suites as ps
+    from darpan_bench.report import render_preprocess_markdown
+    from darpan_ml.vision.sources import DEFAULT_SOURCES
+
+    roots = [processed / name for name in DEFAULT_SOURCES if (processed / name).exists()]
+    engine = RapidOcrEngine()
+    orientation_model = models / "orientation.onnx"
+    quality_model = models / "quality.onnx"
+    orient = (
+        OrientationEngine(OnnxImageClassifier(orientation_model))
+        if orientation_model.exists()
+        else None
+    )
+    qual = QualityEngine(OnnxImageClassifier(quality_model)) if quality_model.exists() else None
+    held_out = ps.test_pages(roots, pages)
+    typer.echo(
+        f"{len(held_out)} held-out pages; learned orientation: {orient is not None}; "
+        f"learned quality: {qual is not None}"
+    )
+
+    runs = [
+        ps.orientation_suite(held_out, orient),
+        ps.quality_suite(held_out, qual),
+    ]
+    typer.echo("orientation and quality done; severity-vs-OCR check")
+    sample_pool = data.load_synth_ocr(
+        processed / "synth-receipt", validity_pages // 2
+    ) + data.load_funsd_ocr(processed / "funsd", validity_pages - validity_pages // 2)
+    runs.append(ps.quality_validity_suite(sample_pool, engine, log=typer.echo))
+
+    payload = {"environment": _environment(), "runs": runs}
+    results.parent.mkdir(parents=True, exist_ok=True)
+    results.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+    report.write_text(render_preprocess_markdown(payload), encoding="utf-8", newline="\n")
+    typer.echo(f"wrote {results} and {report}")

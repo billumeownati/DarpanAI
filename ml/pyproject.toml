@@ -19,7 +19,17 @@ dependencies = [
     "typer>=0.15",
 ]
 
+[project.optional-dependencies]
+train = [
+    "numpy>=1.26",
+    "onnx>=1.17",
+    "timm>=1.0",
+    "torch>=2.5",
+    "torchvision>=0.20",
+]
+
 [project.scripts]
+darpan-train = "darpan_ml.vision.cli:app"
 darpan-data = "darpan_ml.datasets.cli:app"
 darpan-synth = "darpan_ml.synth.cli:app"
 

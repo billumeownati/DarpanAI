@@ -15,6 +15,10 @@ from darpan.ingest import IngestStage, load_bytes
 from darpan.kie import ReceiptKieStage
 from darpan.layout import HeronLayoutEngine, LayoutStage
 from darpan.ocr import OcrStage, RapidOcrEngine
+from darpan.orient import OrientationEngine
+from darpan.preprocess import PreprocessStage
+from darpan.quality import QualityEngine
+from darpan.router import RouterEngine
 from darpan.schema import DarpanDoc
 from darpan.stage import Pipeline, Stage, StageContext
 
@@ -25,12 +29,20 @@ class BaselinePipeline:
         layout: bool = True,
         ocr_engine: RapidOcrEngine | None = None,
         layout_engine: HeronLayoutEngine | None = None,
+        orientation: OrientationEngine | None = None,
+        router: RouterEngine | None = None,
+        quality: bool | QualityEngine = False,
     ) -> None:
         analysis: list[Stage[Any, Any]] = [OcrStage(ocr_engine)]
         if layout:
             analysis.append(LayoutStage(layout_engine))
         analysis += [AssembleStage(), ReceiptKieStage()]
         self._ingest = IngestStage()
+        self._preprocess = (
+            PreprocessStage(orientation, router, quality)
+            if (orientation or router or quality)
+            else None
+        )
         self._analysis = Pipeline(analysis)
 
     def parse_path(self, path: Path) -> DarpanDoc:
@@ -41,6 +53,8 @@ class BaselinePipeline:
         start = time.perf_counter()
         loaded = load_bytes(data, filename, self._ingest.max_pages, self._ingest.dpi)
         ctx.timings_ms[self._ingest.name] = (time.perf_counter() - start) * 1000.0
+        if self._preprocess is not None:
+            loaded = self._preprocess.run(loaded, ctx)
         doc, ctx = self._analysis.run(loaded, ctx)
         assert isinstance(doc, DarpanDoc)
         doc.provenance.stage_timings_ms = dict(ctx.timings_ms)

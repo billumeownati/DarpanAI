@@ -21,7 +21,7 @@ CI runs the same commands. Please run them before opening a pull request:
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
-uv run pytest                  # add -m 'not models' to skip tests that download ML models
+uv run pytest                  # -m 'not models and not slow' skips model downloads and the tiny training run
 ```
 
 Data work uses DVC; see [docs/data.md](docs/data.md). After editing

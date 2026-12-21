@@ -84,10 +84,21 @@ class AssembleStage:
                 )
                 for k, (rtype, bbox, conf, model, lines) in enumerate(drafts)
             ]
-            pages.append(Page(index=index, width=image.width, height=image.height, regions=regions))
+            rotation = inp.rotations[index] if index < len(inp.rotations) else 0
+            pages.append(
+                Page(
+                    index=index,
+                    width=image.width,
+                    height=image.height,
+                    rotation=rotation,
+                    regions=regions,
+                )
+            )
 
         return DarpanDoc(
             source=inp.source,
             pages=pages,
+            quality=inp.quality,
+            classification=inp.classification,
             provenance=Provenance(pipeline_version=__version__, model_ids=dict(inp.model_ids)),
         )

@@ -18,6 +18,7 @@ darpan-ml = { workspace = true }
 darpan-bench = { workspace = true }
 # CPU-only PyTorch on Linux: the default wheel pulls ~2.5 GB of CUDA libraries.
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -29,7 +30,7 @@ dev = [
     "darpan[baseline,layout]",
     "darpan-api",
     "darpan-bench",
-    "darpan-ml",
+    "darpan-ml[train]",
     "dvc>=3.55",
     "httpx2",
     "mypy>=1.13",
@@ -70,11 +71,12 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
     "models: downloads and runs ML models (RapidOCR, Heron); slower, needs network on first run",
+    "slow: trains a tiny model end to end (a few seconds on CPU)",
 ]
 
 [[tool.mypy.overrides]]
 module = [
     "datasets.*", "dvc.*", "matplotlib.*", "yaml", "rapidocr.*", "pypdfium2.*",
-    "pycocotools.*", "mlflow.*", "transformers.*", "torch.*", "onnxruntime.*",
+    "pycocotools.*", "mlflow.*", "transformers.*", "torch.*", "onnxruntime.*", "timm.*", "torchvision.*", "onnx.*",
 ]
 ignore_missing_imports = true

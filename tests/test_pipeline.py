@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
+from darpan.ocr import RapidOcrEngine
 from darpan.pipeline import BaselinePipeline
 
 pytestmark = pytest.mark.models
@@ -57,3 +58,13 @@ def test_layout_stage_adds_typed_regions() -> None:
     assert "layout" in doc.provenance.stage_timings_ms
     assert doc.provenance.model_ids["layout"] == "docling-project/docling-layout-heron"
     assert doc.pages[0].regions
+
+
+def test_quality_and_rotation_are_recorded(ocr_engine: RapidOcrEngine) -> None:
+    pipeline = BaselinePipeline(layout=False, ocr_engine=ocr_engine, quality=True)
+    doc = pipeline.parse_bytes(receipt_png(), "r.png")
+    assert doc.quality is not None
+    assert doc.quality.score is not None
+    assert 0.0 < doc.quality.score <= 1.0
+    assert doc.pages[0].rotation == 0
+    assert "preprocess.quality" in doc.provenance.stage_timings_ms
