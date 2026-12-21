@@ -365,18 +365,12 @@ def class_name(folder: str) -> str:
     return folder.strip().lower().replace(" ", "_").replace("-", "_")
 
 
-def labeled_items(
-    roots: Sequence[Path],
-    split: str,
-    long_side: int = 448,
-    limit: int | None = None,
-    per_class: int | None = None,
-) -> list[tuple[int, Image.Image]]:
-    """``(class id, image)`` from ``SOURCE_LABELS`` folders and from ``root/<class>/`` trees.
-
-    ``per_class`` caps each class's pages in this split (stable hash-ordered subset), so a large
-    archive does not drown the small synthetic classes.
-    """
+def router_paths(
+    roots: Sequence[Path], split: str, per_class: int | None = None
+) -> dict[str, list[Path]]:
+    """Image paths of one split by taxonomy class, from ``SOURCE_LABELS`` folders and from
+    ``root/<class>/`` trees. ``per_class`` caps each class (stable hash-ordered subset), so a
+    large archive does not drown the small synthetic classes."""
     by_class: dict[str, list[Path]] = {}
     for root in roots:
         label = source_label(root.name)
@@ -384,18 +378,65 @@ def labeled_items(
             name = label or class_name(path.parent.name)
             if name in CLASS_TO_ID and split_of(f"{root.name}/{path.name}") == split:
                 by_class.setdefault(name, []).append(path)
+    return {name: subsample(paths, per_class) for name, paths in sorted(by_class.items())}
+
+
+def load_resized(path: Path, long_side: int) -> Image.Image:
+    image = Image.open(path).convert("RGB")
+    scale = long_side / max(image.size)
+    if scale < 1.0:
+        image = image.resize(
+            (max(1, round(image.width * scale)), max(1, round(image.height * scale))),
+            Image.Resampling.LANCZOS,
+        )
+    return image
+
+
+def labeled_items(
+    roots: Sequence[Path],
+    split: str,
+    long_side: int = 448,
+    limit: int | None = None,
+    per_class: int | None = None,
+) -> list[tuple[int, Image.Image]]:
+    """``(class id, image)`` for the router; see ``router_paths`` for the selection."""
     items: list[tuple[int, Image.Image]] = []
-    for name, paths in sorted(by_class.items()):
-        for path in subsample(paths, per_class):
-            image = Image.open(path).convert("RGB")
-            scale = long_side / max(image.size)
-            if scale < 1.0:
-                image = image.resize(
-                    (max(1, round(image.width * scale)), max(1, round(image.height * scale))),
-                    Image.Resampling.LANCZOS,
-                )
-            items.append((CLASS_TO_ID[name], image))
+    for name, paths in router_paths(roots, split, per_class).items():
+        items += [(CLASS_TO_ID[name], load_resized(path, long_side)) for path in paths]
     return items[:limit] if limit else items
+
+
+def cache_router_pages(
+    roots: Sequence[Path],
+    out: Path,
+    per_class: int | None,
+    long_side: int = 448,
+    workers: int = 4,
+    log: Callable[[str], None] = print,
+) -> int:
+    """Decode and shrink the pages the router would load, once, in parallel, as
+    ``out/<class>/<name>.png``. Large TIFF archives dominate a run's start-up time; with this
+    cache every later run (and both of a kernel's router runs) reads small PNGs instead."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    jobs: list[tuple[Path, Path]] = []
+    for split in ("train", "val", "test"):
+        for name, paths in router_paths(roots, split, per_class).items():
+            jobs += [(path, out / name / f"{path.stem}.png") for path in paths]
+
+    def work(job: tuple[Path, Path]) -> None:
+        src, dst = job
+        if dst.exists():
+            return
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        load_resized(src, long_side).save(dst)
+
+    with ThreadPoolExecutor(workers) as pool:
+        for i, _ in enumerate(pool.map(work, jobs), 1):
+            if i % 1000 == 0:
+                log(f"cached {i}/{len(jobs)} pages")
+    log(f"cached {len(jobs)} pages to {out}")
+    return len(jobs)
 
 
 def train_router(

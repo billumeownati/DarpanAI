@@ -145,3 +145,19 @@ def external(
     from darpan_ml.vision.external import build
 
     build(out, odyssey, list(osworld or []), deskforge, cap, log=typer.echo)
+
+
+@app.command()
+def cache(
+    extra: Annotated[
+        list[Path], typer.Option(help="Folders laid out as <class>/*.tif (repeatable).")
+    ],
+    out: Annotated[Path, typer.Option(help="Cache folder: <class>/*.png.")],
+    per_class: Annotated[int, typer.Option(help="Cap pages per class and split (0 = all).")] = 0,
+    long_side: int = 448,
+    workers: int = 4,
+) -> None:
+    """Decode and shrink large page archives once, in parallel, for faster router runs."""
+    from darpan_ml.vision.train import cache_router_pages
+
+    cache_router_pages(list(extra), out, per_class or None, long_side, workers, log=typer.echo)

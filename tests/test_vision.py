@@ -270,3 +270,26 @@ def test_router_trains_at_a_custom_input_size(tmp_path: Path) -> None:
     clf = OnnxImageClassifier(result.model_path)
     assert clf.meta.size == 96
     assert clf.logits([Image.new("RGB", (50, 70), "white")]).shape == (1, len(CLASSES))
+
+
+def test_cache_router_pages_writes_shrunk_pngs_once(tmp_path: Path) -> None:
+    pytest.importorskip("torch")
+    from darpan_ml.vision.train import cache_router_pages, labeled_items
+
+    for name in ("invoice", "letter"):
+        folder = tmp_path / "rvl" / name
+        folder.mkdir(parents=True)
+        for i in range(10):
+            Image.new("RGB", (1200, 1600), (i * 20, 90, 90)).save(folder / f"{name}_{i}.tif")
+    out = tmp_path / "cache"
+    n = cache_router_pages(
+        [tmp_path / "rvl"], out, per_class=None, long_side=200, workers=2, log=lambda _: None
+    )
+    assert n == 20
+    cached = sorted(out.rglob("*.png"))
+    assert len(cached) == 20
+    assert max(Image.open(cached[0]).size) == 200
+    assert cache_router_pages([tmp_path / "rvl"], out, None, 200, 2, log=lambda _: None) == 20
+    # the cache is a valid router root: every page lands in exactly one split
+    total = sum(len(labeled_items([out], s)) for s in ("train", "val", "test"))
+    assert total == 20
