@@ -412,6 +412,7 @@ def train_router(
     device: str = "auto",
     log: Callable[[str], None] = print,
     per_class: int | None = None,
+    size: int = PATCH,
 ) -> OrientationResult:
     """Image-only router. Classes in ``ood_classes`` are never trained on; they measure OOD
     detection (energy AUROC) and set the ``unknown`` threshold."""
@@ -434,13 +435,13 @@ def train_router(
     )
 
     model = build_model(arch, len(CLASSES), pretrained)
-    loader = DataLoader(LabeledDataset(train, True), batch_size=batch_size, shuffle=True)
+    loader = DataLoader(LabeledDataset(train, True, size), batch_size=batch_size, shuffle=True)
     history = fit(model, loader, nn.CrossEntropyLoss(label_smoothing=0.05), epochs, lr, dev, log)
 
     def logits_of(
         items: list[tuple[int, Image.Image]],
     ) -> tuple[NDArray[np.float64], NDArray[np.int_]]:
-        lg, y = predict(model, DataLoader(LabeledDataset(items, False), batch_size=64), dev)
+        lg, y = predict(model, DataLoader(LabeledDataset(items, False, size), batch_size=64), dev)
         return lg, y.astype(int)
 
     val_lg, val_y = logits_of(val)
@@ -472,13 +473,14 @@ def train_router(
     model_path = out_dir / "router.onnx"
     meta = ClassifierMeta(
         labels=list(CLASSES),
-        size=PATCH,
+        size=size,
         temperature=temperature,
         ood_threshold=threshold,
         version=f"{arch}-{seed}",
     )
     metrics.update(export_onnx(model, model_path, meta))
-    metrics["latency_ms_cpu"] = latency_ms(model_path)
+    metrics["input_size"] = size
+    metrics["latency_ms_cpu"] = latency_ms(model_path, size)
     (out_dir / "router.metrics.json").write_text(
         json.dumps(metrics, indent=2) + "\n", encoding="utf-8", newline="\n"
     )

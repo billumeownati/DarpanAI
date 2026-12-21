@@ -105,6 +105,9 @@ def router(
     device: str = "auto",
     seed: int = 0,
     per_class: Annotated[int, typer.Option(help="Cap pages per class and split (0 = all).")] = 0,
+    size: Annotated[
+        int, typer.Option(help="Square input size; stored in the model metadata.")
+    ] = 224,
 ) -> None:
     """Train the image-only router (M2) with temperature scaling and an OOD threshold."""
     from darpan_ml.vision.train import train_router
@@ -121,5 +124,6 @@ def router(
         device=device,
         seed=seed,
         per_class=per_class or None,
+        size=size,
     )
     typer.echo(result.metrics)

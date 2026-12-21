@@ -53,6 +53,10 @@ uv run --with kaggle kaggle kernels status debayankhan/darpan-train-m1
 uv run --with kaggle kaggle kernels output debayankhan/darpan-train-m1 -p models     # download
 ```
 
+The kernel trains the tasks in `DARPAN_TASKS` (default `router`; use `orientation,quality,router`
+for a full rerun), and `DARPAN_ROUTER_SIZE` / `DARPAN_ROUTER_EPOCHS` set the router's input size and
+epochs.
+
 Then run `darpan-bench preprocess --models models/orientation` and publish the weights with a
 model card to the Hugging Face Hub.
 
@@ -67,19 +71,47 @@ by file hash.
 |---|---|---|---|
 | Orientation | 96.2% accuracy over 2,703 pages x 4 rotations (RVL-CDIP scans 96.0%, DocLayNet 99.4%, FUNSD and synthetic 100%, CORD 96.4%); ECE 0.9% after temperature scaling; 3.1 ms on CPU | at least 99%, under 10 ms | **accuracy below target**, speed met |
 | Quality | Spearman 0.94 against the synthetic label, MAE 0.07; 3.2 ms per patch | none (proxy label) | works on its proxy; see the note on label validity in [preprocessing](preprocessing.md) |
-| Router (18 of 25 classes) | 80.6% accuracy, macro-F1 82.2, ECE 2.5% over 8,135 pages; 16 ms on CPU | accuracy at least 90%, ECE under 3% | **accuracy below target**, calibration met |
-| Router OOD (resume and file_folder held out) | energy AUROC 0.79; at the threshold 15.6% of the unseen classes are rejected and 4.4% of known pages | AUROC reported | weak: unseen document types are mostly accepted |
+| Router, first run (18 of 25 classes) | 80.6% accuracy, macro-F1 82.2, ECE 2.5% over 8,135 pages; 16 ms on CPU | accuracy at least 90%, ECE under 3% | **accuracy below target**, calibration met |
+| Router OOD, first run (resume and file_folder held out) | energy AUROC 0.79; at the threshold 15.6% of the unseen classes are rejected and 4.4% of known pages | AUROC reported | weak: unseen document types are mostly accepted |
 
 What is missing, and why:
 
-- **Router classes:** only 18 of 25 have data. The seven screenshot classes other than chat
-  (web_page, mobile_app, code_ide, dashboard_chart, payment_confirmation, dialog_error,
-  spreadsheet) have no data yet, so the router cannot output them.
-- **Router accuracy:** a 500-page-per-class subset, 224 px inputs (text is unreadable at that
-  size, so classes that differ in content rather than layout blur together) and 12 epochs. The
-  reference models reach about 92.7% on the full dataset with larger inputs. More pages, a
-  larger input size and the image-plus-OCR-text ablation are the planned levers.
 - **Orientation:** RVL-CDIP scans are the weak spot (96.0%); more scan data and epochs, or a
   larger input size, are the first things to try.
 - The weights are not published yet: they need a model card that states the training data and
   its license terms (see [router](router.md)).
+
+## Router retrain with all 25 classes (Kaggle GPU, kernel version 3)
+
+Raw numbers: `benchmarks/results/kaggle-run.json` (`router`, `router_ood_eval`; the first run is
+kept as `router_v1_*`). Changes from the first run: the seven synthetic screenshot classes
+(300 pages each), 320 px inputs instead of 224, up to 800 RVL-CDIP pages per class and split
+instead of 500, and 20 epochs instead of 12. Orientation and quality were not retrained.
+
+| | First run | Retrain |
+|---|---|---|
+| Classes | 18 | 25 |
+| Test pages | 8,135 | 10,160 |
+| Accuracy | 80.6% | **85.7%** (target 90%: still below) |
+| Macro-F1 | 82.2 | 90.3 |
+| ECE after temperature scaling | 2.5% | 2.2% (target under 3%: met) |
+| OOD energy AUROC (resume and file_folder held out) | 0.79 | 0.87 |
+| Unseen-class pages rejected / known pages rejected | 15.6% / 4.4% | 31.3% / 4.5% |
+| CPU latency | 16 ms | 19.5 ms |
+
+Reading the numbers:
+
+- Macro-F1 (90.3) is above accuracy (85.7) because the seven synthetic classes are easy and
+  small, while the 16 RVL-CDIP classes, which dominate the pages, are harder. The synthetic
+  classes inflate macro-F1; this is not evidence about real screenshots, which have not been
+  tested yet.
+- The document classes still hold the router below 90%. Classes that differ by content more than
+  layout (letter, memo, email, specification, report types) are the likely confusions; a
+  per-class confusion table is not recorded yet.
+- Unseen document types are still mostly accepted (68.7% pass the threshold), better than before
+  but not good.
+- The run spent about three of its 4.6 hours loading and downsizing the TIFF pages before
+  training; caching the decoded subset in a dataset would cut a rerun sharply.
+
+Next levers: the image-plus-OCR-text ablation (content words separate the confused classes),
+more RVL-CDIP pages per class, and a real-screenshot test set for the screenshot classes.
