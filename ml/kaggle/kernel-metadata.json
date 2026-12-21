@@ -1,0 +1,19 @@
+{
+  "id": "debayankhan/darpan-train-m1",
+  "title": "darpan-train-m1",
+  "code_file": "train_m1.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "debayankhan/darpan-processed",
+    "uditamin/rvl-cdip-small",
+    "debayankhan/darpan-src"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

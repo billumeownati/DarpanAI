@@ -12,6 +12,9 @@ from darpan_ml.vision.sources import DEFAULT_SOURCES
 app = typer.Typer(help="Train and export DarpanAI vision models.", no_args_is_help=True)
 
 Data = Annotated[Path, typer.Option(help="Processed data root (dvc repro data).")]
+PerRoot = Annotated[
+    int, typer.Option(help="Cap pages per source folder (0 = all); for large archives.")
+]
 Out = Annotated[Path, typer.Option(help="Where to write the ONNX model, sidecar and metrics.")]
 
 
@@ -35,6 +38,7 @@ def orientation(
     pretrained: bool = True,
     device: str = "auto",
     seed: int = 0,
+    per_root: PerRoot = 0,
 ) -> None:
     """Train the 4-way rotation classifier (M1a)."""
     from darpan_ml.vision.train import train_orientation
@@ -48,6 +52,7 @@ def orientation(
         pretrained=pretrained,
         device=device,
         seed=seed,
+        per_root=per_root or None,
     )
     typer.echo(result.metrics)
 
@@ -63,6 +68,7 @@ def quality(
     pretrained: bool = True,
     device: str = "auto",
     seed: int = 0,
+    per_root: PerRoot = 0,
 ) -> None:
     """Train the patch-based quality regressor (M1b)."""
     from darpan_ml.vision.train import train_quality
@@ -76,6 +82,7 @@ def quality(
         pretrained=pretrained,
         device=device,
         seed=seed,
+        per_root=per_root or None,
     )
     typer.echo(result.metrics)
 
@@ -96,6 +103,7 @@ def router(
     pretrained: bool = True,
     device: str = "auto",
     seed: int = 0,
+    per_class: Annotated[int, typer.Option(help="Cap pages per class and split (0 = all).")] = 0,
 ) -> None:
     """Train the image-only router (M2) with temperature scaling and an OOD threshold."""
     from darpan_ml.vision.train import train_router
@@ -111,5 +119,6 @@ def router(
         pretrained=pretrained,
         device=device,
         seed=seed,
+        per_class=per_class or None,
     )
     typer.echo(result.metrics)

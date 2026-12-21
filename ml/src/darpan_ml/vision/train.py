@@ -31,7 +31,7 @@ from darpan.orient import rotate_cw
 from darpan.quality import PATCH, patches
 from darpan.taxonomy import CLASS_TO_ID, CLASSES
 from darpan_ml.vision.degrade import degrade
-from darpan_ml.vision.sources import list_images, load_split, split_of
+from darpan_ml.vision.sources import list_images, load_split, split_of, subsample
 
 ORIENT_ARCH = "mobilenetv3_small_100"
 ROUTER_ARCH = "efficientnet_b0"
@@ -220,12 +220,13 @@ def train_orientation(
     seed: int = 0,
     device: str = "auto",
     log: Callable[[str], None] = print,
+    per_root: int | None = None,
 ) -> OrientationResult:
     seed_everything(seed)
     dev = pick_device(device)
-    train_imgs = [im for _, im in load_split(roots, "train", limit=limit)]
-    val_imgs = [im for _, im in load_split(roots, "val", limit=limit)]
-    test = load_split(roots, "test", limit=limit)
+    train_imgs = [im for _, im in load_split(roots, "train", limit=limit, per_root=per_root)]
+    val_imgs = [im for _, im in load_split(roots, "val", limit=limit, per_root=per_root)]
+    test = load_split(roots, "test", limit=limit, per_root=per_root)
     log(f"pages: train {len(train_imgs)}, val {len(val_imgs)}, test {len(test)}")
 
     model = build_model(arch, 4, pretrained)
@@ -292,11 +293,16 @@ def train_quality(
     seed: int = 0,
     device: str = "auto",
     log: Callable[[str], None] = print,
+    per_root: int | None = None,
 ) -> OrientationResult:
     seed_everything(seed)
     dev = pick_device(device)
-    train_imgs = [im for _, im in load_split(roots, "train", long_side=768, limit=limit)]
-    test_imgs = [im for _, im in load_split(roots, "test", long_side=768, limit=limit)]
+    train_imgs = [
+        im for _, im in load_split(roots, "train", long_side=768, limit=limit, per_root=per_root)
+    ]
+    test_imgs = [
+        im for _, im in load_split(roots, "test", long_side=768, limit=limit, per_root=per_root)
+    ]
     log(f"pages: train {len(train_imgs)}, test {len(test_imgs)}")
 
     model = build_model(arch, 1, pretrained)
@@ -346,23 +352,33 @@ def train_quality(
 SOURCE_LABELS = {"synth-chat": "chat", "synth-receipt": "receipt", "cord": "receipt"}
 
 
+def class_name(folder: str) -> str:
+    """Folder name to taxonomy name: ``scientific report`` and ``Scientific-Report`` both work."""
+    return folder.strip().lower().replace(" ", "_").replace("-", "_")
+
+
 def labeled_items(
-    roots: Sequence[Path], split: str, long_side: int = 448, limit: int | None = None
+    roots: Sequence[Path],
+    split: str,
+    long_side: int = 448,
+    limit: int | None = None,
+    per_class: int | None = None,
 ) -> list[tuple[int, Image.Image]]:
-    """``(class id, image)`` from ``SOURCE_LABELS`` folders and from ``root/<class>/`` trees."""
-    items: list[tuple[int, Image.Image]] = []
+    """``(class id, image)`` from ``SOURCE_LABELS`` folders and from ``root/<class>/`` trees.
+
+    ``per_class`` caps each class's pages in this split (stable hash-ordered subset), so a large
+    archive does not drown the small synthetic classes.
+    """
+    by_class: dict[str, list[Path]] = {}
     for root in roots:
         label = SOURCE_LABELS.get(root.name)
-        pairs = (
-            [(label, p) for _, p in list_images([root])]
-            if label
-            else [
-                (p.parent.name, p) for _, p in list_images([root]) if p.parent.name in CLASS_TO_ID
-            ]
-        )
-        for name, path in pairs:
-            if split_of(f"{root.name}/{path.name}") != split:
-                continue
+        for _, path in list_images([root]):
+            name = label or class_name(path.parent.name)
+            if name in CLASS_TO_ID and split_of(f"{root.name}/{path.name}") == split:
+                by_class.setdefault(name, []).append(path)
+    items: list[tuple[int, Image.Image]] = []
+    for name, paths in sorted(by_class.items()):
+        for path in subsample(paths, per_class):
             image = Image.open(path).convert("RGB")
             scale = long_side / max(image.size)
             if scale < 1.0:
@@ -387,6 +403,7 @@ def train_router(
     seed: int = 0,
     device: str = "auto",
     log: Callable[[str], None] = print,
+    per_class: int | None = None,
 ) -> OrientationResult:
     """Image-only router. Classes in ``ood_classes`` are never trained on; they measure OOD
     detection (energy AUROC) and set the ``unknown`` threshold."""
@@ -395,7 +412,7 @@ def train_router(
     ood_ids = {CLASS_TO_ID[c] for c in ood_classes}
 
     def split(name: str) -> list[tuple[int, Image.Image]]:
-        return labeled_items(roots, name, limit=limit)
+        return labeled_items(roots, name, limit=limit, per_class=per_class)
 
     train = [it for it in split("train") if it[0] not in ood_ids]
     val_all, test_all = split("val"), split("test")

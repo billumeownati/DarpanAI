@@ -8,28 +8,28 @@ Model M1: page orientation (0/90/180/270) and a no-reference quality score. All 
 
 | Method | Model | Accuracy | ms / decision |
 |---|---|---|---|
-| OCR vote (4 passes) | `ocr-vote(rapidocr)` | 78.0 | 3533 |
-| Learned classifier | `orientation@mobilenetv3_small_100-0` | 97.2 | 5 |
+| OCR vote (4 passes) | `ocr-vote(rapidocr)` | 78.0 | 4070 |
+| Learned classifier | `orientation@mobilenetv3_small_100-0` | 99.0 | 6 |
 
 | Rotation | 0 | 90 | 180 | 270 |
 |---|---|---|---|---|
-| Accuracy | 98.0 | 96.0 | 98.0 | 97.0 |
+| Accuracy | 99.0 | 99.0 | 99.0 | 99.0 |
 
 | Source | cord | doclaynet | funsd | synth-chat | synth-receipt |
 |---|---|---|---|---|---|
-| Learned | 92.5 | 97.5 | 96.2 | 100.0 | 100.0 |
+| Learned | 95.0 | 100.0 | 100.0 | 100.0 | 100.0 |
 | OCR vote | 70.0 | 85.0 | 85.0 | 50.0 | 100.0 |
 
-At confidence 0.9 or more the learned model covers 96.2% of inputs with 99.2% accuracy. The OCR vote reads four rotated copies (with RapidOCR's own line-angle classifier off, which otherwise makes upside-down text read almost as well as upright), so it needs pages with enough text; its accuracy does not depend on the rotation applied.
+At confidence 0.9 or more the learned model covers 96.2% of inputs with 99.7% accuracy. The OCR vote reads four rotated copies (with RapidOCR's own line-angle classifier off, which otherwise makes upside-down text read almost as well as upright), so it needs pages with enough text; its accuracy does not depend on the rotation applied.
 
-Sources are upright by construction (FUNSD, CORD, DocLayNet, darpan-synth), so the rotation labels are free but the test is in-distribution; scanned archives (RVL-CDIP) and photographed screens still need testing.
+Sources are upright by construction (FUNSD, CORD, DocLayNet, darpan-synth), so the rotation labels are free but the test is in-distribution; RVL-CDIP scans were scored in the Kaggle run (96.0%, see training), and photographed screens still need testing.
 
 ## Quality (100 held-out pages, one synthetic degradation each)
 
 | Method | Model | Spearman vs synthetic label |
 |---|---|---|
 | Laplacian-variance heuristic | - | 0.398 |
-| Learned patch regressor | `quality@mobilenetv3_small_100-0` | 0.839 |
+| Learned patch regressor | `quality@mobilenetv3_small_100-0` | 0.891 |
 
 The label is `1 - max severity` of 0-2 random degradations (blur, motion blur, noise, JPEG, downscale, low contrast, low light). It is a synthetic proxy, not human opinion scores.
 

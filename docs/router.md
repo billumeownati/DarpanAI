@@ -54,7 +54,7 @@ only open sources and are unaffected.
 
 ## Current state
 
-The code path is complete and tested: the training loop, temperature scaling, energy-based OOD
-scoring, ONNX export and the `RouterEngine`. No router weights exist yet: the local data
-holds only two of the 25 classes, so training needs the Kaggle run described in
-[training](training.md).
+A first router has been trained on Kaggle for the 18 classes that have data (16 RVL-CDIP
+classes, receipt, chat): 80.6% accuracy (target 90%), ECE 2.5% (target under 3%), and OOD
+energy AUROC 0.79 on two held-out classes. The seven other screenshot classes have no data yet.
+Details and the plan to close the gap are in [training](training.md#first-full-run-kaggle-gpu-2026-12-21).
