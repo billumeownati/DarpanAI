@@ -1,0 +1,128 @@
+# Public pages and web apps rendered with headless Chromium into the real-screenshot test set
+# (python -m darpan_bench screens capture). Test-only: the images stay local and git-ignored.
+# `license` is a short note on the page content or the software behind it, not legal advice.
+# Browser error pages (chrome-error://) do not render in headless Chromium, so dialog_error is
+# public web 404 pages only. Known gaps: no real payment confirmations (those stay synthetic and are never scraped), and
+# mobile_app uses mobile-emulated web apps because no phone or emulator is available.
+groups:
+  - label: web_page
+    license: "Public site; page content under the site's own terms"
+    urls:
+      - {url: "https://en.wikipedia.org/wiki/Cat", license: "CC BY-SA 4.0"}
+      - {url: "https://en.wikipedia.org/wiki/Mumbai", license: "CC BY-SA 4.0", viewport: [1440, 900]}
+      - {url: "https://en.wikipedia.org/wiki/Jazz", license: "CC BY-SA 4.0", viewport: [1024, 768]}
+      - {url: "https://en.wikipedia.org/wiki/Main_Page", license: "CC BY-SA 4.0"}
+      - {url: "https://commons.wikimedia.org/wiki/Main_Page", license: "CC BY-SA 4.0"}
+      - {url: "https://en.wikibooks.org/wiki/Main_Page", license: "CC BY-SA 4.0", viewport: [1440, 900]}
+      - {url: "https://developer.mozilla.org/en-US/docs/Web/HTML", license: "CC BY-SA 2.5"}
+      - {url: "https://developer.mozilla.org/en-US/docs/Web/CSS", license: "CC BY-SA 2.5", viewport: [1024, 768]}
+      - {url: "https://kubernetes.io/", license: "CC BY 4.0"}
+      - {url: "https://kubernetes.io/docs/concepts/overview/", license: "CC BY 4.0", viewport: [1440, 900]}
+      - {url: "https://www.python.org/", license: "PSF site"}
+      - {url: "https://docs.python.org/3/tutorial/index.html", license: "PSF license", viewport: [1024, 768]}
+      - {url: "https://nodejs.org/en", license: "MIT (site source)"}
+      - {url: "https://www.rust-lang.org/", license: "MIT/Apache-2.0 (site source)"}
+      - {url: "https://go.dev/", license: "BSD-3-Clause (site source)", viewport: [1440, 900]}
+      - {url: "https://www.debian.org/", license: "Debian web content terms"}
+      - {url: "https://www.apache.org/", license: "Apache-2.0 (site source)"}
+      - {url: "https://www.libreoffice.org/", license: "Public site"}
+      - {url: "https://www.openstreetmap.org/about", license: "ODbL / CC BY-SA"}
+      - {url: "https://www.gutenberg.org/", license: "Public site"}
+      - {url: "https://books.toscrape.com/", license: "Scraping sandbox", note: "shop"}
+      - {url: "https://quotes.toscrape.com/", license: "Scraping sandbox"}
+      - {url: "https://webscraper.io/test-sites/e-commerce/allinone", license: "Scraping sandbox", note: "shop", viewport: [1440, 900]}
+      - {url: "https://www.saucedemo.com/", license: "Test site"}
+      - {url: "https://news.ycombinator.com/", license: "Public site", viewport: [1024, 768]}
+
+  - label: mobile_app
+    license: "Open-source web app (software license in note)"
+    mobile: true
+    viewport: [390, 844]
+    urls:
+      - {url: "https://phanpy.social/", license: "MIT", wait_ms: 5000}
+      - {url: "https://elk.zone/", license: "MIT", wait_ms: 5000}
+      - {url: "https://mastodon.social/explore", license: "AGPL-3.0", wait_ms: 4000}
+      - {url: "https://mastodon.social/about", license: "AGPL-3.0", viewport: [412, 915]}
+      - {url: "https://squoosh.app/", license: "Apache-2.0", wait_ms: 4000}
+      - {url: "https://excalidraw.com/", license: "MIT", wait_ms: 4000, viewport: [412, 915]}
+      - {url: "https://app.element.io/", license: "Apache-2.0", wait_ms: 5000}
+      - {url: "https://www.openstreetmap.org/", license: "ODbL / CC BY-SA", wait_ms: 4000}
+      - {url: "https://todomvc.com/examples/react/dist/", license: "MIT", viewport: [375, 812]}
+      - {url: "https://web.telegram.org/k/", license: "GPL-3.0", wait_ms: 5000, viewport: [360, 740]}
+
+  - label: code_ide
+    license: "Editor software under its own license; code shown is open source"
+    viewport: [1440, 900]
+    wait_ms: 9000
+    urls:
+      - {url: "https://microsoft.github.io/monaco-editor/playground.html", license: "MIT", wait_ms: 5000}
+      - {url: "https://jupyterlite.github.io/demo/lab/index.html", license: "BSD-3-Clause", wait_ms: 12000}
+      - {url: "https://play.rust-lang.org/", license: "MIT/Apache-2.0", wait_ms: 5000}
+      - {url: "https://go.dev/play/", license: "BSD-3-Clause", wait_ms: 4000, viewport: [1280, 800]}
+      - {url: "https://www.typescriptlang.org/play", license: "Apache-2.0", wait_ms: 6000}
+      - {url: "https://github1s.com/pallets/flask", license: "BSD-3-Clause (VS Code web UI, MIT)", wait_ms: 12000}
+      - {url: "https://github1s.com/psf/requests/blob/main/src/requests/api.py", license: "Apache-2.0", wait_ms: 12000}
+      - {url: "https://github1s.com/tiangolo/fastapi/blob/master/fastapi/applications.py", license: "MIT", wait_ms: 12000, viewport: [1280, 800]}
+      - {url: "https://github1s.com/expressjs/express/blob/master/lib/application.js", license: "MIT", wait_ms: 12000, viewport: [1920, 1080]}
+      - {url: "https://github1s.com/pallets/click/blob/main/src/click/core.py", license: "BSD-3-Clause", wait_ms: 12000, viewport: [1280, 720]}
+      - {url: "https://github1s.com/billumeownati/DarpanAI/blob/main/packages/darpan/src/darpan/router.py", license: "MIT", wait_ms: 12000}
+
+  - label: dashboard_chart
+    license: "Open-source charting or dashboard demo"
+    viewport: [1440, 900]
+    wait_ms: 4000
+    urls:
+      - {url: "https://demo.matomo.cloud/", license: "GPL-3.0 (Matomo demo)", wait_ms: 9000}
+      - {url: "https://echarts.apache.org/examples/en/editor.html?c=line-simple", license: "Apache-2.0"}
+      - {url: "https://echarts.apache.org/examples/en/editor.html?c=bar-simple", license: "Apache-2.0", viewport: [1280, 800]}
+      - {url: "https://echarts.apache.org/examples/en/editor.html?c=pie-simple", license: "Apache-2.0", viewport: [1280, 800]}
+      - {url: "https://echarts.apache.org/examples/en/editor.html?c=dataset-link", license: "Apache-2.0"}
+      - {url: "https://echarts.apache.org/examples/en/index.html", license: "Apache-2.0"}
+      - {url: "https://www.chartjs.org/docs/latest/samples/bar/vertical.html", license: "MIT", viewport: [1280, 800]}
+      - {url: "https://www.chartjs.org/docs/latest/samples/line/line.html", license: "MIT"}
+      - {url: "https://www.chartjs.org/docs/latest/samples/other-charts/doughnut.html", license: "MIT", viewport: [1024, 768]}
+      - {url: "https://demo-uber-nyc-pickups.streamlit.app/", license: "Apache-2.0 (Streamlit demo)", wait_ms: 15000}
+
+  - label: dialog_error
+    license: "Browser error pages and public 404 pages"
+    viewport: [1280, 800]
+    wait_ms: 2000
+    urls:
+      - {url: "https://github.com/billumeownati/this-page-does-not-exist", license: "GitHub 404 page"}
+      - {url: "https://docs.python.org/3/doesnotexist.html", license: "PSF license 404 page", viewport: [1024, 768]}
+      - {url: "https://developer.mozilla.org/en-US/docs/doesnotexist", license: "MDN 404 page"}
+      - {url: "https://nodejs.org/en/doesnotexist", license: "Node.js site 404 page", viewport: [1440, 900]}
+      - {url: "https://www.rust-lang.org/doesnotexist", license: "Rust site 404 page"}
+      - {url: "https://go.dev/doesnotexist", license: "go.dev 404 page", viewport: [1440, 900]}
+      - {url: "https://kubernetes.io/doesnotexist", license: "Kubernetes site 404 page"}
+      - {url: "https://www.debian.org/doesnotexist", license: "Debian 404 page", viewport: [1024, 768]}
+      - {url: "https://www.apache.org/doesnotexist", license: "Apache 404 page"}
+      - {url: "https://huggingface.co/doesnotexist-zzzz/none", license: "Hugging Face 404 page"}
+      - {url: "https://crates.io/crates/doesnotexist-zzzz", license: "crates.io 404 page", viewport: [1024, 768]}
+      - {url: "https://hub.docker.com/r/doesnotexist-zzzz/none", license: "Docker Hub 404 page"}
+      - {url: "https://docs.github.com/en/doesnotexist", license: "GitHub Docs 404 page"}
+      - {url: "https://www.djangoproject.com/doesnotexist", license: "Django site 404 page", viewport: [1024, 768]}
+      - {url: "https://flask.palletsprojects.com/en/doesnotexist", license: "Pallets docs 404 page"}
+      - {url: "https://www.mozilla.org/en-US/doesnotexist", license: "Mozilla 404 page", viewport: [1440, 900]}
+      - {url: "https://archive.org/details/doesnotexist-zzzz-1", license: "Internet Archive 404 page"}
+      - {url: "https://pkg.go.dev/doesnotexist-zzzz.example/none", license: "pkg.go.dev 404 page"}
+      - {url: "https://readthedocs.org/projects/doesnotexist-zzzz/", license: "Read the Docs 404 page"}
+
+  - label: spreadsheet
+    license: "Open-source spreadsheet demo"
+    viewport: [1440, 900]
+    wait_ms: 6000
+    urls:
+      - {url: "https://dream-num.github.io/LuckysheetDemo/", license: "MIT (Luckysheet)"}
+      - {url: "https://ethercalc.net/darpan-test-sheet-1", license: "CPAL-1.0 (EtherCalc)"}
+      - {url: "https://ethercalc.net/darpan-test-sheet-2", license: "CPAL-1.0 (EtherCalc)", viewport: [1280, 800]}
+      - {url: "https://myliang.github.io/x-spreadsheet/", license: "MIT (x-spreadsheet)", viewport: [1280, 800]}
+
+  - label: chat
+    license: "Open-source chat web app; public channel content"
+    viewport: [1440, 900]
+    wait_ms: 8000
+    urls:
+      - {url: "https://chat.zulip.org/", license: "Apache-2.0 (Zulip); public streams"}
+      - {url: "https://chat.zulip.org/#narrow/stream/9-issues/topic/zulip.20mobile", license: "Apache-2.0 (Zulip); public streams", viewport: [1024, 768]}
+      - {url: "https://chat.zulip.org/#narrow/channel/9-issues", license: "Apache-2.0 (Zulip); public streams", viewport: [1280, 800]}

@@ -1,0 +1,92 @@
+{
+  "model": "router.onnx",
+  "input_size": 320,
+  "n": 82,
+  "accuracy": 0.21951219512195122,
+  "accuracy_gated": 0.07317073170731707,
+  "macro_recall": 0.17220779220779223,
+  "per_class": {
+    "chat": {
+      "n": 3,
+      "recall": 0.0,
+      "recall_gated": 0.0,
+      "predicted": {
+        "questionnaire": 2,
+        "scientific_report": 1
+      },
+      "rejected_as_unknown": 0.3333333333333333
+    },
+    "code_ide": {
+      "n": 11,
+      "recall": 0.5454545454545454,
+      "recall_gated": 0.45454545454545453,
+      "predicted": {
+        "code_ide": 6,
+        "mobile_app": 1,
+        "advertisement": 1,
+        "email": 1
+      },
+      "rejected_as_unknown": 0.45454545454545453
+    },
+    "dashboard_chart": {
+      "n": 10,
+      "recall": 0.3,
+      "recall_gated": 0.0,
+      "predicted": {
+        "scientific_report": 4,
+        "dashboard_chart": 3,
+        "form": 1,
+        "invoice": 1
+      },
+      "rejected_as_unknown": 1.0
+    },
+    "dialog_error": {
+      "n": 19,
+      "recall": 0.0,
+      "recall_gated": 0.0,
+      "predicted": {
+        "advertisement": 4,
+        "email": 2,
+        "chat": 1,
+        "web_page": 1
+      },
+      "rejected_as_unknown": 0.5789473684210527
+    },
+    "mobile_app": {
+      "n": 10,
+      "recall": 0.0,
+      "recall_gated": 0.0,
+      "predicted": {
+        "receipt": 3,
+        "web_page": 2,
+        "scientific_report": 1,
+        "resume": 1
+      },
+      "rejected_as_unknown": 0.9
+    },
+    "spreadsheet": {
+      "n": 4,
+      "recall": 0.0,
+      "recall_gated": 0.0,
+      "predicted": {
+        "budget": 2,
+        "email": 1,
+        "scientific_report": 1
+      },
+      "rejected_as_unknown": 1.0
+    },
+    "web_page": {
+      "n": 25,
+      "recall": 0.36,
+      "recall_gated": 0.04,
+      "predicted": {
+        "web_page": 9,
+        "receipt": 3,
+        "resume": 2,
+        "chat": 2
+      },
+      "rejected_as_unknown": 0.88
+    }
+  },
+  "seconds_per_image": 0.031349830487803355
+}

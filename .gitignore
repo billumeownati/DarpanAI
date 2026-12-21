@@ -257,3 +257,6 @@ Thumbs.db
 
 # trained models are published to the Hugging Face Hub, not committed
 models/
+
+# real-screenshot test set (captured locally; sources are listed in benchmarks/screens_sources.yaml)
+data/real-screens/

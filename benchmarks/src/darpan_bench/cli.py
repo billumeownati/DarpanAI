@@ -206,3 +206,48 @@ def preprocess(
     results.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     report.write_text(render_preprocess_markdown(payload), encoding="utf-8", newline="\n")
     typer.echo(f"wrote {results} and {report}")
+
+
+screens_app = typer.Typer(help="Real-screenshot test set for the router.", no_args_is_help=True)
+app.add_typer(screens_app, name="screens")
+
+
+@screens_app.command("capture")
+def screens_capture(
+    sources: Annotated[Path, typer.Option(help="Source list.")] = Path(
+        "benchmarks/screens_sources.yaml"
+    ),
+    out: Annotated[Path, typer.Option(help="Output folder (git-ignored).")] = Path(
+        "data/real-screens"
+    ),
+    only: Annotated[str, typer.Option(help="Only this class label.")] = "",
+) -> None:
+    """Render the listed public pages into <out>/<class>/*.png with headless Chromium."""
+    from darpan_bench import screens
+
+    items = [s for s in screens.load_sources(sources) if not only or s.label == only]
+    records = screens.capture(items, out, log=typer.echo)
+    counts: dict[str, int] = {}
+    for r in records:
+        counts[r["label"]] = counts.get(r["label"], 0) + 1
+    typer.echo(f"captured {len(records)} of {len(items)}: {counts}")
+
+
+@screens_app.command("eval")
+def screens_eval(
+    root: Annotated[Path, typer.Option(help="Real-screenshot folder.")] = Path("data/real-screens"),
+    model: Annotated[Path, typer.Option(help="Router ONNX model.")] = Path("models/router.onnx"),
+    results: Annotated[Path, typer.Option()] = Path("benchmarks/results/real-screens.json"),
+) -> None:
+    """Router accuracy on the captured real screenshots."""
+    from darpan_bench import screens
+
+    payload = screens.evaluate(root, model)
+    results.parent.mkdir(parents=True, exist_ok=True)
+    results.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+    typer.echo(
+        f"n={payload['n']} accuracy={payload['accuracy']:.3f} "
+        f"gated={payload['accuracy_gated']:.3f} macro-recall={payload['macro_recall']:.3f}"
+    )
+    for label, c in payload["per_class"].items():
+        typer.echo(f"  {label:18} n={c['n']:3} recall={c['recall']:.2f} {c['predicted']}")
