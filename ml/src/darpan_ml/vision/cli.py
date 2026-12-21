@@ -127,3 +127,21 @@ def router(
         size=size,
     )
     typer.echo(result.metrics)
+
+
+@app.command()
+def external(
+    out: Annotated[Path, typer.Option(help="Output folder: <class>/*.png.")] = Path(
+        "data/processed/ext-screens"
+    ),
+    odyssey: Annotated[Path | None, typer.Option(help="GUI-Odyssey sample folder.")] = None,
+    osworld: Annotated[
+        list[Path] | None, typer.Option(help="Extracted OSWorld-Auth folder (repeatable).")
+    ] = None,
+    deskforge: Annotated[Path | None, typer.Option(help="Extracted DeskForge-1M shard.")] = None,
+    cap: Annotated[int, typer.Option(help="Most screens per class and source.")] = 300,
+) -> None:
+    """Map sampled open screenshot datasets onto router classes (downsized PNGs + manifest)."""
+    from darpan_ml.vision.external import build
+
+    build(out, odyssey, list(osworld or []), deskforge, cap, log=typer.echo)

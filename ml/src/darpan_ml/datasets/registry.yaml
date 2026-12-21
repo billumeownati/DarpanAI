@@ -111,16 +111,6 @@ datasets:
     evidence: "Stated in the project plan; not re-read from the source."
     verification: unverified
     restriction: research-only
-  - id: rico
-    name: Rico
-    task: mobile UI screenshots
-    size: "66k screens"
-    hf_repo: creative-graphic-design/Rico
-    source_url: http://www.interactionmining.org/rico.html
-    license: unknown
-    evidence: "The Hub mirror's README says the license is not specified and must be verified."
-    verification: unverified
-    restriction: unknown
   - id: screenspot-pro
     name: ScreenSpot-Pro
     task: GUI grounding (evaluation only)
@@ -141,3 +131,58 @@ datasets:
     verification: confirmed
     restriction: permissive
     notes: "Fonts used at render time keep their own licenses; no brand assets are used."
+  - id: gui-odyssey
+    name: GUI-Odyssey (sample)
+    task: router (mobile_app)
+    size: "7,735 Android episodes; 320 screenshots sampled"
+    hf_repo: OpenGVLab/GUI-Odyssey
+    source_url: https://huggingface.co/datasets/OpenGVLab/GUI-Odyssey
+    license: CC-BY-4.0
+    evidence: "License field and Licensing Information section of the Hub card."
+    verification: confirmed
+    restriction: permissive
+    notes: "Screens show third-party apps; app interfaces remain their owners' content. Card asks for research use and no harmful use."
+  - id: osworld-auth
+    name: OSWorld-Auth (sample)
+    task: router (spreadsheet, code_ide, web_page)
+    size: "1,331 Ubuntu desktop trajectories; val and a 20-trajectory sample used"
+    hf_repo: osworld-auth-sec27/OSWorld-Auth
+    source_url: https://huggingface.co/datasets/osworld-auth-sec27/OSWorld-Auth
+    license: CC-BY-4.0
+    evidence: "LICENSE file in the dataset repo; built on OSWorld (Apache-2.0)."
+    verification: confirmed
+    restriction: permissive
+    notes: "Authors are anonymized for review. One VM and theme, so it adds little visual variety. Frames are labelled by the trajectory's primary app."
+  - id: deskforge-1m
+    name: DeskForge-1M (one shard, not used by default)
+    task: router (desktop screens)
+    size: "1.2M rendered desktop screenshots; 1 shard downloaded"
+    hf_repo: docling-project/DeskForge-1M
+    source_url: https://huggingface.co/datasets/docling-project/DeskForge-1M
+    license: MIT
+    evidence: "LICENSE file in the dataset repo; card says app interfaces and wallpapers stay their owners' property."
+    verification: confirmed
+    restriction: permissive
+    notes: "Multi-window desktops: the largest window is a weak label, so it is excluded from router training."
+  - id: rico
+    name: Rico
+    task: router (mobile_app); not used
+    size: "66k UI screens"
+    hf_repo: creative-graphic-design/Rico
+    source_url: https://interactionmining.org/rico
+    license: research-access agreement (University of Illinois)
+    evidence: "copyright.txt on the official site: no warranty, researcher indemnifies, screenshots may contain copyrighted work; no training or redistribution grant. Hub mirrors disagree (unknown vs CC-BY-4.0)."
+    verification: confirmed
+    restriction: research-only
+    notes: "Not used for training."
+  - id: webui
+    name: WebUI
+    task: router (web_page); not used
+    size: "~400k crawled web pages"
+    hf_repo: biglab/webui-7k
+    source_url: https://github.com/js0nwu/webui
+    license: research-access agreement (Carnegie Mellon, COPYRIGHT.txt)
+    evidence: "COPYRIGHT.txt: no warranty, researcher indemnifies, screenshots may contain copyrighted work; Hub license field is other."
+    verification: confirmed
+    restriction: research-only
+    notes: "Not used for training."
