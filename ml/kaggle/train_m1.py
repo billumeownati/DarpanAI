@@ -22,9 +22,13 @@ REPO = "https://github.com/billumeownati/DarpanAI"
 WORK = Path("/kaggle/working")
 OUT = WORK / "models"
 EPOCHS = int(os.environ.get("DARPAN_EPOCHS", "30"))
-ROUTER_EPOCHS = int(os.environ.get("DARPAN_ROUTER_EPOCHS", "12"))
+ROUTER_EPOCHS = int(os.environ.get("DARPAN_ROUTER_EPOCHS", "20"))
+ROUTER_SIZE = int(os.environ.get("DARPAN_ROUTER_SIZE", "320"))
+# Tasks to train, comma separated. The orientation and quality models are done (see
+# benchmarks/results/kaggle-run.json); the router needs the new screenshot classes.
+TASKS = set(os.environ.get("DARPAN_TASKS", "router").split(","))
 PAGES_PER_SOURCE = 2500  # RVL-CDIP pages for orientation and quality
-PAGES_PER_CLASS = 500  # per router class and split
+PAGES_PER_CLASS = 800  # per router class and split
 
 
 def sh(*cmd: str, cwd: Path | None = None) -> None:
@@ -88,60 +92,51 @@ def main() -> None:
 
     common = ["--data", str(processed), "--device", "cuda"]
     cap = ["--per-root", str(PAGES_PER_SOURCE)]
-    sh(
-        "darpan-train",
-        "orientation",
-        *common,
-        "--extra",
-        str(rvl),
-        *cap,
-        "--out",
-        str(OUT / "orientation"),
-        "--epochs",
-        str(EPOCHS),
-        "--batch-size",
-        "128",
-    )
-    sh(
-        "darpan-train",
-        "quality",
-        *common,
-        "--extra",
-        str(rvl),
-        *cap,
-        "--out",
-        str(OUT / "quality"),
-        "--epochs",
-        str(EPOCHS),
-        "--batch-size",
-        "128",
-    )
+    for task in ("orientation", "quality"):
+        if task in TASKS:
+            sh(
+                "darpan-train",
+                task,
+                *common,
+                "--extra",
+                str(rvl),
+                *cap,
+                "--out",
+                str(OUT / task),
+                "--epochs",
+                str(EPOCHS),
+                "--batch-size",
+                "128",
+            )
 
-    router = [
-        *common,
-        "--extra",
-        str(rvl),
-        "--per-class",
-        str(PAGES_PER_CLASS),
-        "--epochs",
-        str(ROUTER_EPOCHS),
-        "--batch-size",
-        "64",
-    ]
-    # (a) two classes held out: measures out-of-distribution detection
-    sh(
-        "darpan-train",
-        "router",
-        *router,
-        "--out",
-        str(OUT / "router-ood-eval"),
-        "--ood-class",
-        "resume",
-        "--ood-class",
-        "file_folder",
-    )
-    # (b) every class: the model to ship
-    sh("darpan-train", "router", *router, "--out", str(OUT / "router"))
+    if "router" in TASKS:
+        router = [
+            *common,
+            "--extra",
+            str(rvl),
+            "--per-class",
+            str(PAGES_PER_CLASS),
+            "--epochs",
+            str(ROUTER_EPOCHS),
+            "--size",
+            str(ROUTER_SIZE),
+            "--batch-size",
+            "64",
+        ]
+        # (a) two classes held out: measures out-of-distribution detection
+        sh(
+            "darpan-train",
+            "router",
+            *router,
+            "--out",
+            str(OUT / "router-ood-eval"),
+            "--ood-class",
+            "resume",
+            "--ood-class",
+            "file_folder",
+        )
+        # (b) every class: the model to ship
+        sh("darpan-train", "router", *router, "--out", str(OUT / "router"))
 
     sh("rm", "-rf", str(repo))  # keep /kaggle/working to the models only
     print("done:", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()))

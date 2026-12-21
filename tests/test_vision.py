@@ -245,3 +245,28 @@ def test_synth_folders_map_to_router_classes() -> None:
     from darpan.taxonomy import SCREENSHOT_CLASSES
 
     assert labels == set(SCREENSHOT_CLASSES) - {"chat"}
+
+
+def test_router_trains_at_a_custom_input_size(tmp_path: Path) -> None:
+    pytest.importorskip("torch")
+    from darpan_ml.vision.train import train_router
+
+    for name in ("invoice", "letter"):
+        folder = tmp_path / "toy" / name
+        folder.mkdir(parents=True)
+        for i in range(12):
+            Image.new("RGB", (90, 120), (i * 10, 40, 40)).save(folder / f"{name}_{i}.png")
+    result = train_router(
+        [tmp_path / "toy"],
+        tmp_path / "out",
+        epochs=1,
+        batch_size=8,
+        pretrained=False,
+        device="cpu",
+        size=96,
+        log=lambda _: None,
+    )
+    assert result.metrics["input_size"] == 96
+    clf = OnnxImageClassifier(result.model_path)
+    assert clf.meta.size == 96
+    assert clf.logits([Image.new("RGB", (50, 70), "white")]).shape == (1, len(CLASSES))

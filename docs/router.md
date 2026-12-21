@@ -55,10 +55,10 @@ only open sources and are unaffected.
 
 ## Current state
 
-A first router has been trained on Kaggle for the 18 classes that have data (16 RVL-CDIP
-classes, receipt, chat): 80.6% accuracy (target 90%), ECE 2.5% (target under 3%), and OOD
-energy AUROC 0.79 on two held-out classes. The seven other screenshot classes now have 300 synthetic samples each (see
-[data](data.md#darpan-synth)) but the router has not been retrained on them. Synthetic-only classes
-are easy to separate from each other, so an accuracy number for them says little until real
-screenshots are tested.
+The router has been retrained on Kaggle for all 25 classes (16 RVL-CDIP classes, receipt, chat
+and the seven synthetic screenshot classes) at 320 px: 85.7% accuracy (target 90%), macro-F1
+90.3, ECE 2.2% (target under 3%), and OOD energy AUROC 0.87 on two held-out classes (31% of
+unseen-class pages rejected against 4.5% of known pages). The first run, with 18 classes at 224 px,
+reached 80.6%. Synthetic-only classes are easy to separate from each other, so their share of
+the macro-F1 says little until real screenshots are tested; that test set is the next step.
 Details and the plan to close the gap are in [training](training.md#first-full-run-kaggle-gpu-2026-12-21).
