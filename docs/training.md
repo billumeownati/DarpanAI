@@ -115,3 +115,26 @@ Reading the numbers:
 
 Next levers: the image-plus-OCR-text ablation (content words separate the confused classes),
 more RVL-CDIP pages per class, and a real-screenshot test set for the screenshot classes.
+
+## Router retrain with real screen samples (Kaggle kernel version 4)
+
+Raw numbers: `benchmarks/results/kaggle-run.json` (`router`, `router_ood_eval`; the previous run
+is kept as `router_v3*`). Change from kernel version 3: the 796 `ext-screens` real screenshots,
+and RVL-CDIP pages decoded once into a PNG cache.
+
+| | Value |
+|---|---|
+| Train / test pages | 15,285 / 6,146 |
+| Accuracy | 86.2% (target 90%) |
+| Macro-F1 | 89.9 |
+| ECE after temperature scaling | 2.3% |
+| OOD energy AUROC | 0.89 |
+| Unseen-class pages rejected / known pages rejected | 37.0% / 5.0% |
+| CPU latency | 18.8 ms |
+| Real-screenshot test set | 24.4% (was 22.0%) |
+
+- Caching the 27,099 pages took about 11 minutes.
+- **These test pages are not the ones version 3 was tested on.** The first cache renamed pages,
+  and the split is hashed from the file name, so RVL-CDIP pages were reassigned and fewer were
+  used (6,146 test pages against 10,160). Splits stay disjoint within the run. The cache now
+  keeps each page's split; the next run restores the version 3 split.

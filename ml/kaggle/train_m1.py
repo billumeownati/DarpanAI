@@ -29,7 +29,7 @@ ROUTER_SIZE = int(os.environ.get("DARPAN_ROUTER_SIZE", "320"))
 TASKS = set(os.environ.get("DARPAN_TASKS", "router").split(","))
 PAGES_PER_SOURCE = 2500  # RVL-CDIP pages for orientation and quality
 PAGES_PER_CLASS = 800  # per router class and split
-CACHE = Path("/kaggle/temp/rvl-cache")  # decoded RVL-CDIP pages, shared by both router runs
+CACHE = Path("/kaggle/temp/cache")  # decoded RVL-CDIP pages, shared by both router runs
 
 
 def sh(*cmd: str, cwd: Path | None = None) -> None:
@@ -112,13 +112,14 @@ def main() -> None:
 
     if "router" in TASKS:
         # Decode the large TIFF pages once, in parallel; both router runs then read small PNGs.
+        cache = CACHE / rvl.name  # same folder name, so every page keeps its split
         sh(
             "darpan-train",
             "cache",
             "--extra",
             str(rvl),
             "--out",
-            str(CACHE),
+            str(cache),
             "--per-class",
             str(PAGES_PER_CLASS),
             "--workers",
@@ -127,7 +128,7 @@ def main() -> None:
         router = [
             *common,
             "--extra",
-            str(CACHE),
+            str(cache),
             "--per-class",
             str(PAGES_PER_CLASS),
             "--epochs",
