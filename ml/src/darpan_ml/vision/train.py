@@ -31,7 +31,7 @@ from darpan.orient import rotate_cw
 from darpan.quality import PATCH, patches
 from darpan.taxonomy import CLASS_TO_ID, CLASSES
 from darpan_ml.vision.degrade import degrade
-from darpan_ml.vision.sources import list_images, load_split, split_of, subsample
+from darpan_ml.vision.sources import IMAGE_SUFFIXES, list_images, load_split, split_of, subsample
 
 ORIENT_ARCH = "mobilenetv3_small_100"
 ROUTER_ARCH = "efficientnet_b0"
@@ -365,6 +365,13 @@ def class_name(folder: str) -> str:
     return folder.strip().lower().replace(" ", "_").replace("-", "_")
 
 
+def source_name(path: Path) -> str:
+    """The file name the split is hashed from. A cached page is ``<original name>.png``, so it
+    keeps the split of the page it was made from."""
+    inner = Path(path.stem)
+    return inner.name if inner.suffix.lower() in IMAGE_SUFFIXES else path.name
+
+
 def router_paths(
     roots: Sequence[Path], split: str, per_class: int | None = None
 ) -> dict[str, list[Path]]:
@@ -376,7 +383,7 @@ def router_paths(
         label = source_label(root.name)
         for _, path in list_images([root]):
             name = label or class_name(path.parent.name)
-            if name in CLASS_TO_ID and split_of(f"{root.name}/{path.name}") == split:
+            if name in CLASS_TO_ID and split_of(f"{root.name}/{source_name(path)}") == split:
                 by_class.setdefault(name, []).append(path)
     return {name: subsample(paths, per_class) for name, paths in sorted(by_class.items())}
 
@@ -415,14 +422,15 @@ def cache_router_pages(
     log: Callable[[str], None] = print,
 ) -> int:
     """Decode and shrink the pages the router would load, once, in parallel, as
-    ``out/<class>/<name>.png``. Large TIFF archives dominate a run's start-up time; with this
-    cache every later run (and both of a kernel's router runs) reads small PNGs instead."""
+    ``out/<class>/<file name>.png``. Large TIFF archives dominate a run's start-up time; with
+    this cache every later run (and both of a kernel's router runs) reads small PNGs instead.
+    ``out`` must be named like the folder it caches: the split is hashed from that name."""
     from concurrent.futures import ThreadPoolExecutor
 
     jobs: list[tuple[Path, Path]] = []
     for split in ("train", "val", "test"):
         for name, paths in router_paths(roots, split, per_class).items():
-            jobs += [(path, out / name / f"{path.stem}.png") for path in paths]
+            jobs += [(path, out / name / f"{path.name}.png") for path in paths]
 
     def work(job: tuple[Path, Path]) -> None:
         src, dst = job

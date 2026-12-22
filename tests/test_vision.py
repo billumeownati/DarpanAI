@@ -274,14 +274,14 @@ def test_router_trains_at_a_custom_input_size(tmp_path: Path) -> None:
 
 def test_cache_router_pages_writes_shrunk_pngs_once(tmp_path: Path) -> None:
     pytest.importorskip("torch")
-    from darpan_ml.vision.train import cache_router_pages, labeled_items
+    from darpan_ml.vision.train import cache_router_pages, router_paths
 
     for name in ("invoice", "letter"):
         folder = tmp_path / "rvl" / name
         folder.mkdir(parents=True)
         for i in range(10):
             Image.new("RGB", (1200, 1600), (i * 20, 90, 90)).save(folder / f"{name}_{i}.tif")
-    out = tmp_path / "cache"
+    out = tmp_path / "cache" / "rvl"
     n = cache_router_pages(
         [tmp_path / "rvl"], out, per_class=None, long_side=200, workers=2, log=lambda _: None
     )
@@ -290,6 +290,10 @@ def test_cache_router_pages_writes_shrunk_pngs_once(tmp_path: Path) -> None:
     assert len(cached) == 20
     assert max(Image.open(cached[0]).size) == 200
     assert cache_router_pages([tmp_path / "rvl"], out, None, 200, 2, log=lambda _: None) == 20
-    # the cache is a valid router root: every page lands in exactly one split
-    total = sum(len(labeled_items([out], s)) for s in ("train", "val", "test"))
-    assert total == 20
+    # every page keeps the split of the page it was made from
+    for split in ("train", "val", "test"):
+        before = router_paths([tmp_path / "rvl"], split)
+        after = router_paths([out], split)
+        assert {k: sorted(p.name + ".png" for p in v) for k, v in before.items()} == {
+            k: sorted(p.name for p in v) for k, v in after.items()
+        }
